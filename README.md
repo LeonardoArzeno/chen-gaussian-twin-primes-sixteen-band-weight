@@ -1,8 +1,11 @@
 # A Sixteen-Band Chen Weight for Gaussian Twin Primes: a Fixed-Residue Convolution Estimate over Z[i], π_{1,2,Z[i]}(X;h) ≥ 1.28506 Π_{Z[i]}(X;h), and Proposition (1 - 1.67347) in Z[i]
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25849762.svg)](https://doi.org/10.5281/zenodo.25849762)
+
 **Author:** Leonardo Arzeno (ORCID: [0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
 **Date:** December 31, 2026  
-**Release:** `v1.0.0`
+**Release:** `v1.0.0`  
+**Zenodo Preprint (v1.0.0):** [https://doi.org/10.5281/zenodo.25849762](https://doi.org/10.5281/zenodo.25849762) (Concept DOI: [10.5281/zenodo.25849761](https://doi.org/10.5281/zenodo.25849761))
 
 ## Overview
 
