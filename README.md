@@ -10,7 +10,7 @@ For the Gaussian integers Z[i] and a fixed even shift h in (1+i)Z[i], h != 0: (1
 
 ## Dependencies
 
-No use is made of GRH, of the Elliott-Halberstam conjecture or of the Selberg eigenvalue conjecture. The proofs rest on unrefereed preprints, listed in Section 1.4 of the paper: the Gaussian dispersion reduction of doi:10.5281/zenodo.25557268 and the additive large sieve and Kloosterman bounds on SL_2(Z[i]) of doi:10.5281/zenodo.25559789 (both by the author), and Wei's preprint doi:10.5281/zenodo.24591257 (cap rules, first-exit identity, packing lemma, density evaluation and the certified constants K_4 and K_W4), whose proofs are used through Proposition 6.1 of the paper.
+No use is made of GRH, of the Elliott-Halberstam conjecture or of the Selberg eigenvalue conjecture. The proofs rest on unrefereed preprints, listed in Section 1.4 of the paper: the Gaussian dispersion reduction of doi:10.5281/zenodo.25559616 and the additive large sieve and Kloosterman bounds on SL_2(Z[i]) of doi:10.5281/zenodo.25559789 (both by the author), and Wei's preprint doi:10.5281/zenodo.24591257 (cap rules, first-exit identity, packing lemma, density evaluation and the certified constants K_4 and K_W4), whose proofs are used through Proposition 6.1 of the paper.
 
 ## Repository Contents
 
