@@ -1,0 +1,810 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Nm}{\mathrm{N}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\normF}{\widetilde{F}}
+\newcommand{\normf}{\widetilde{f}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\eC}{e_{\C}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\fd}{\mathfrak{d}}
+\newcommand{\fl}{\mathfrak{l}}
+\newcommand{\PiZi}{\Pi_{\Z[i]}}
+\newcommand{\tpsi}{\widetilde{\psi}_0}
+
+\title[A Sixteen-Band Chen Weight for Gaussian Twin Primes]{A Sixteen-Band Chen Weight for Gaussian Twin Primes: a Fixed-Residue Convolution Estimate over $\Z[i]$, $\pi_{1,2,\Z[i]}(X;h) \ge 1.28506\,\Pi_{\Z[i]}(X;h)$, and Proposition $(1-1.67347)$ in $\Z[i]$}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. The files needed to re-run the integer certificate of~\cite{ArzQ} (\texttt{scripts/run\_certificate.py}, \texttt{scripts/verify\_chen\_twins\_h2.cpp}, \texttt{scripts/weight\_h2\_spec.json}) and the logs of the runs of December~31, 2026 are archived alongside this preprint.}
+\date{December 31, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 11N36, 11R44; Secondary 11N05, 11L05}
+\keywords{Gaussian primes, Chen's theorem, weighted linear sieve, level of distribution, dispersion method, Kloosterman sums}
+
+\begin{document}
+
+\begin{abstract}
+Let $\OO = \Z[i]$ and let $h \in (1+i)\OO \setminus \{0\}$ be a fixed even Gaussian integer. We prove a triply-factorable convolution estimate for Gaussian integers in arithmetic progressions to a fixed nonzero residue, the norm analogue of Pascadi's Proposition~4.4 (\texttt{arXiv:2505.00653v2}), for bilinear forms $\alpha * \beta$ with $\alpha$ a Siegel--Walfisz sequence of norm $X^{\eps} \le N \le X^{1/2 - 7\eps}$ and moduli $\fq_1\fq_2\fq_3$ of norms $Q_1 \le N X^{-\eps}$, $N^2 Q_2 Q_3^2 \le X^{1-15\eps}$, $N^2 Q_2^5 Q_3^2 \le X^{2-40\eps}$ (Theorem~\ref{thm:P1}). The proof is a deduction from the Gaussian dispersion reduction of~\cite{ArzG1} and the two spectral inputs of~\cite{ArzG2} (the additive large sieve and the Kloosterman bound with multiplicative convolutions on $\mathrm{SL}_2(\Z[i])$).
+
+We then transfer the sixteen-band integer sieve weight of~\cite{ArzQ} (aligned with the level kink $t = 1/4$) to $\Z[i]$. With $\PiZi(X;h) = \frac{16}{\pi}\mathfrak{C}_{\Z[i]}(h) X/(\log X)^2$, and with Wei's switched upper-sieve tree transferred to prime ideals (Proposition~\ref{prop:W}), we obtain
+$\pi_{1,2,\Z[i]}(X;h) \ge 1.28506\,\PiZi(X;h)$ for the number of Gaussian primes $\varpi$ of norm $\le X$ with $\Omega_{\Z[i]}(\varpi+h) \le 2$ (previously $1.1032$ in~\cite{ArzG2}), and Proposition $(1-1.67347)$ in $\Z[i]$: infinitely many Gaussian primes $\varpi$ with $(\varpi + h) = \mathfrak{r}\fq$, $\fq$ a prime ideal, $\mathfrak{r}$ trivial or prime, and $\Nm\mathfrak{r} \le (\Nm\fq)^{0.67347}$. All sieve integrals coincide with those of~\cite{ArzQ}; the zero-float 128-bit integer certificate of~\cite{ArzQ} was re-run and reproduces the archived ledger.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}\label{sec:intro}
+
+\subsection{Notation}
+Throughout, $\OO = \Z[i]$, $\Nm$ is the norm, and $u \sim v$ for elements means that $u, v$ are associates; $(u, v) \sim 1$ means coprime. For a real parameter, $\Nm(n) \sim N$ means $N < \Nm(n) \le 2N$. Every nonzero ideal is represented by a fixed \emph{normalized} generator (the primary one, $\arg \in [0, \pi/2)$), and sums over moduli are sums over normalized generators. We write $\eC(z) := e^{2\pi i \operatorname{Re} z}$, $\varphi = \varphi_{\Z[i]}$, $\tau$ for the divisor function of $\OO$, $P^-(n)$ and $P^+(n)$ for the least and greatest norm of a prime ideal dividing $(n)$, $z_0 := X^{1/(\log\log X)^3}$, $y_0 := X^{1/\log\log X}$, $\|\alpha\|$ for the distance from $\alpha \in \C$ to $\OO$,
+\[
+T_H(\omega) := \min_{t \in \OO \setminus \{0\}} \bigl(\Nm(t) + H \|t\omega\|^2\bigr),
+\qquad
+S(u, v; c) := \sum_{x \in (\OO/c)^\times} \eC\!\left(\frac{u\bar{x} + v x}{c}\right),
+\]
+and $\theta := 7/32$. For $h \in (1+i)\OO \setminus \{0\}$ put
+\[
+\mathfrak{C}_{\Z[i]}(h) := \prod_{\fp \mid (h)} \frac{\Nm\fp}{\Nm\fp - 1} \prod_{\fp \nmid (h)} \frac{1 - 2/\Nm\fp}{(1 - 1/\Nm\fp)^2},
+\qquad
+\PiZi(X; h) := \frac{16}{\pi}\,\mathfrak{C}_{\Z[i]}(h)\,\frac{X}{(\log X)^2}.
+\]
+Let $\pi_{1,2,\Z[i]}(X; h)$ be the number of Gaussian primes $\varpi$ with $\Nm\varpi \le X$ and $\Omega_{\Z[i]}(\varpi + h) \le 2$. For $0 < b \le 1$ let $A_b(X; h)$ count the Gaussian primes $\varpi$, $\Nm\varpi \le X$, with
+\begin{equation}\label{eq:def-Ab}
+(\varpi + h) = \mathfrak{r}\fq, \qquad \fq \text{ prime}, \qquad \mathfrak{r} \in \{\OO\} \cup \{\text{primes}\}, \qquad \Nm\mathfrak{r} \le (\Nm\fq)^b,
+\end{equation}
+and let $B_b(X; h)$ count those with $(\varpi + h) = \mathfrak{r}\fq$, both prime, $(\Nm\fq)^b < \Nm\mathfrak{r} \le \Nm\fq$. Then
+\begin{equation}\label{eq:sub}
+A_b(X; h) = \pi_{1,2,\Z[i]}(X; h) - B_b(X; h) + O(1).
+\end{equation}
+Following Li--Liu~\cite{LiLiu2026}, \emph{Proposition $(1 - \alpha)$ in $\Z[i]$} is the statement $A_{\alpha - 1}(X; h) \to \infty$.
+
+\subsection{The convolution estimate}
+
+\begin{theorem}[Triply-factorable convolution estimate over {$\Z[i]$}]\label{thm:P1}
+Let $a \in \OO \setminus \{0\}$ be fixed, $A, \eps > 0$, and $M, N, X, Q_1, Q_2, Q_3 \gg 1$ with $M N \asymp X$ and
+\begin{equation}\label{eq:H}
+Q_1 \le \frac{N}{X^{\eps}}, \qquad N^2 Q_2 Q_3^2 \le X^{1 - 15\eps}, \qquad N^2 Q_2^5 Q_3^2 \le X^{2 - 40\eps}.
+\end{equation}
+Let $(\alpha_n)$ (on normalized generators $n$, $\Nm n \sim N$) and $(\beta_m)$ (on $m \in \OO$, $\Nm m \sim M$) be $1$-bounded, with $\alpha_n$ supported on $P^-(n) \ge z_0$ and satisfying the Siegel--Walfisz condition~\cite[(2.4)]{ArzG1}. Then for any $1$-bounded sequences $(\gamma_{q_1}), (\lambda_{q_2}), (\nu_{q_3})$ supported on $(q_i, a) \sim 1$,
+\[
+\sum_{\Nm q_1 \sim Q_1} \gamma_{q_1} \sum_{\Nm q_2 \sim Q_2} \lambda_{q_2} \sum_{\Nm q_3 \sim Q_3} \nu_{q_3} \sum_n \alpha_n \sum_m \beta_m \left(\ind_{m n \equiv a\,(q_1 q_2 q_3)} - \frac{\ind_{(m n, q_1 q_2 q_3) \sim 1}}{\varphi(q_1 q_2 q_3)}\right) \ll_{\eps, A, a} \frac{X}{(\log X)^A}.
+\]
+\end{theorem}
+
+Note that~\eqref{eq:H} forces $X^{\eps} \le N \le X^{1/2 - 7\eps}$, and
+\begin{equation}\label{eq:58}
+Q_1 Q_2 Q_3 \le N Q_2 Q_3 X^{-\eps}, \qquad N Q_2 Q_3 = (N^2 Q_2 Q_3^2)^{3/8} (N^2 Q_2^5 Q_3^2)^{1/8} \le X^{5/8 - 10\eps}.
+\end{equation}
+Theorem~\ref{thm:P1} is the statement called \textup{(P1)}$_{\Z[i]}$ in~\cite{ArzDet}. Its proof (Sections~\ref{sec:tools}--\ref{sec:proofP1}) uses, as cited results: from~\cite{ArzG1}, the smooth-part pruning Lemma~4.1, Steps~2--3 of the proof of Proposition~4.2, and the B\'ezout identity~(4.3); from~\cite{ArzG2}, the Weil bound and shift identity~(2.1) for Gaussian Kloosterman sums, Corollary~3.6 and Proposition~4.1(i), with $\theta_{\max} \le 7/32$~\cite{BB11}.
+
+\subsection{Sieve results}
+Let $K_4, K_{W4}$ be Wei's certified upper-tree constants~\cite{Wei2026},
+\begin{align*}
+K_4 &:= \frac{3930062966026102679764871}{2^{80}} \approx 3.25087188, \\
+K_{W4} &:= \frac{3929839217556685433665497}{2^{80}} \approx 3.25068685,
+\end{align*}
+and let $d_{\mathrm{cert}}(K) = R^- - K J^+$ be the exact rationals of Table~\ref{tab:ledger}. The inputs are listed in~\S\ref{sec:W}.
+
+\begin{theorem}[Chen lower bound in {$\Z[i]$}]\label{thm:chen}
+For every fixed $h \in (1+i)\OO \setminus \{0\}$ and $K \in \{K_4, K_{W4}\}$,
+\[
+\liminf_{X \to \infty} \frac{\pi_{1,2,\Z[i]}(X; h)}{\PiZi(X; h)} \ge d_{\mathrm{cert}}(K), \qquad d_{\mathrm{cert}}(K_4) > 1.28498, \quad d_{\mathrm{cert}}(K_{W4}) > 1.28506.
+\]
+\end{theorem}
+
+\begin{theorem}[Proposition $(1 - 1.67347)$ in {$\Z[i]$}]\label{thm:alpha}
+For every fixed $h \in (1+i)\OO \setminus \{0\}$,
+\[
+\liminf_{X \to \infty} \frac{A_{0.67347}(X; h)}{\PiZi(X; h)} > 3.12 \times 10^{-5},
+\qquad
+\liminf_{X \to \infty} \frac{A_{0.6735}(X; h)}{\PiZi(X; h)} > \begin{cases} 2.43 \times 10^{-5} & (K_4), \\ 1.76 \times 10^{-4} & (K_{W4}). \end{cases}
+\]
+\end{theorem}
+
+\subsection{Inputs}\label{sec:W}
+Besides classical facts for $\Q(i)$ (Landau's prime ideal theorem, Mertens' theorem with $\operatorname{Res}_{s=1}\zeta_{\Q(i)} = \pi/4$, Siegel--Walfisz for Hecke characters, the Bombieri--Vinogradov theorem over $\Z[i]$~\cite{Hux71,Hin88}, and Iwaniec's well-factorable linear sieve~\cite{Iwaniec1980,FI10} applied to ideals ordered as in~\S\ref{sec:order}), the results rest on:
+\begin{enumerate}[label=\textbf{(\Alph*)},leftmargin=2.6em]
+\item[\textbf{(G)}] the preprints~\cite{ArzG1,ArzG2} (unrefereed), through the statements listed after Theorem~\ref{thm:P1} and through~\cite[Theorem~1.1(iii)]{ArzG2};
+\item[\textbf{(W)}] Wei's preprint~\cite{Wei2026} (unrefereed): the rank-three and rank-four cap rules and the first-exit identity~\cite[\S 2, Lemma~2.1]{Wei2026}, the greedy packing~\cite[Lemma~3.1]{Wei2026}, the finite realization~\cite[\S 3.1]{Wei2026}, the density evaluation~\cite[\S 5]{Wei2026} and the certified constants $K_4$, $K_{W4}$~\cite[\S 7]{Wei2026}. They enter through Proposition~\ref{prop:W}, which transfers them to prime ideals of $\OO$.
+\end{enumerate}
+No hypothesis on exceptional eigenvalues beyond~\cite{BB11} is used; in particular the Selberg eigenvalue conjecture is not assumed.
+
+\section{Tools for the proof of Theorem~\ref{thm:P1}}\label{sec:tools}
+
+Given $\eps > 0$ we fix $\eps_0 := \eps / C_2$ with $C_2$ a large absolute constant. Fix $\psi_0 \in C_c^\infty([\frac12, \frac52])$, $\psi_0 \ge 0$, $\psi_0 = 1$ on $[1, 2]$, and define $\tpsi$ by $\int_{\C} \psi_0(|z|^2 / M)\,\eC(-\xi z)\,d^2 z = M\,\tpsi(M |\xi|^2)$; then $\tpsi$ is smooth on $[0, \infty)$ with $\tpsi^{(j)}(t) \ll_{j,K} (1 + t)^{-K}$.
+
+\subsection{The two spectral inputs}
+We use~\cite[Corollary~3.6 and Proposition~4.1(i)]{ArzG2} in the following form.
+
+\medskip\noindent\textbf{(LS).} Let $q, a, \ell_1, \ell_2 \in \OO \setminus \{0\}$ with $\Nm\ell_i \asymp L$, $(\ell_1, \ell_2) \sim 1$, $\Nm q \gg L^2$, $(a, q) \sim 1$, $H \gg 1$, $\alpha_1, \alpha_2 \in \C$, $\Phi_i \in C_c^\infty$, and
+\[
+a_n := \sum_{a(h_1 \ell_1 + h_2 \ell_2) = n} \Phi_1\!\left(\frac{\Nm h_1}{H}\right) \Phi_2\!\left(\frac{\Nm h_2}{H}\right) \eC(h_1 \alpha_1 + h_2 \alpha_2) \qquad (\Nm n \sim \cN).
+\]
+Then $(q, \cN, X, (a_n), A, Y)$ satisfies the exceptional large sieve hypothesis $\mathrm{LS}_{\Z[i]}$ of~\cite[\S 4]{ArzG2} with
+\[
+A = \|a\|_2 + \sqrt{\cN\left(\frac{H}{L} + \frac{H^2}{L^2}\right)}, \qquad Y = \max\left(1,\ \frac{\cN H}{\Nm(a)\,(H + L) L\,\min_i T_H(\alpha_i)}\right).
+\]
+
+\medskip\noindent\textbf{(Kl).} For $r$ with $\Nm r \sim R$, weights $w_r \in \C$, sequences $(a_{n,r})_{\Nm n \sim \cN}$ such that $(r, \cN, X, (a_{n,r}), A_r, Y)$ satisfies $\mathrm{LS}_{\Z[i]}$, and smooth $\Phi_r$ on $\C^4$ supported on norm annuli $\asymp (M_1, M_2, \cN, C)$ with derivative loss $X^{O(\eps')}$, one has, with $M = M_1 M_2$,
+\begin{multline*}
+\sum_{\Nm r \sim R} w_r \sum_{m_1, m_2 \in \OO} \sum_n a_{n,r} \sum_{(c, r) \sim 1} \Phi_r(m_1, m_2, n, c)\,S(m_1 m_2 \bar{r}, n; c) \\
+\ll X^{O(\eps')} \left(1 + \frac{C \sqrt{M_1}}{R \sqrt{Y}}\right)^{\theta_{\max}} \|w_r A_r\|_2 \sqrt{R M} \left(\frac{C^2}{R}(M + R)(\cN + R) + M \cN\right)^{1/2}.
+\end{multline*}
+Since the base is $\ge 1$ and $\theta_{\max} \le \theta$, the exponent may be replaced by $\theta$.
+
+\subsection{Two-dimensional Poisson summation with separation of variables}
+
+\begin{lemma}\label{lem:A}
+Let $M \ge 1$, $c \in \OO \setminus \{0\}$, $C_0 > 0$, and $\psi_1(y) := y \psi_0(y)$. For every $h \in \OO$,
+\[
+\frac{1}{\Nm c}\,\tpsi\!\left(\frac{M \Nm h}{\Nm c}\right) = \frac{1}{\Nm c} \cdot \frac{1}{M} \int_{\C} \frac{M}{|w|^2}\,\psi_1\!\left(\frac{|w|^2 \Nm c}{C_0 M}\right) \eC(h \omega_w)\,d^2 w, \qquad \omega_w := -\frac{w}{\sqrt{C_0}}.
+\]
+If $\Nm c \asymp C_0$, the integrand is supported on $|w|^2 \asymp M$, the measure $\frac{1}{M}\frac{M}{|w|^2} d^2 w$ has mass $\ll 1$ there, and $T_H(\omega_w) \ll 1 + H M / C_0$ for all $H > 0$.
+\end{lemma}
+
+\begin{proof}
+We have $M \tpsi(M \Nm h / \Nm c) = \int \psi_0(|z|^2/M)\,\eC(-h z / c)\,d^2 z$. Substitute $z = w c / \sqrt{C_0}$: multiplication by the complex number $c / \sqrt{C_0}$ has real Jacobian $\Nm c / C_0$, and $h z / c = h w / \sqrt{C_0}$. This gives $\frac{\Nm c}{C_0} \int \psi_0(y)\,\eC(h \omega_w)\,d^2 w$ with $y = |w|^2 \Nm c / (C_0 M)$, and $\frac{\Nm c}{C_0}\psi_0(y) = \frac{M}{|w|^2}\psi_1(y)$. Taking $t = 1$ in the definition, $T_H(\omega_w) \le 1 + H |w|^2 / C_0$.
+\end{proof}
+
+The integrand depends on $c$ only through $\Nm c$; if $c = c_1 c_2 \cdots$, Mellin inversion $\psi_1(y) = \frac{1}{2\pi}\int_{\R} \check\psi_1(it)\,y^{-it}\,dt$ separates the factors into unimodular coefficients $\Nm(c_j)^{-it}$.
+
+\subsection{The sums $S_2$ and $S_3$ of the dispersion}
+Let $Q, D, R \ge 1$, let $\lambda_{d,r}$ satisfy $|\lambda_{d,r}| \le \tau(d)\tau(r)$ and be supported on $P^-(r) \ge z_0$, $P^+(d) \le z_0$, $(d r, a) \sim 1$, and let $(\alpha_n)$ be as in Theorem~\ref{thm:P1}. With $\Phi(m) := \psi_0(\Nm m / M)$ and sums over $q$ with weight $\psi_0(\Nm q / Q)$, $(q, a) \sim 1$, over $\Nm d \sim D$, $\Nm r_j \sim R$, $\Nm n_j \sim N$, put
+\begin{align*}
+S_2 &:= \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\Nm q}{Q}\right) \frac{\lambda_{d,r_1}\overline{\lambda_{d,r_2}}}{\varphi(q d r_2)} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{\substack{m \in \OO,\ m n_1 \equiv a\,(q d r_1) \\ (m n_2, q d r_2) \sim 1}} \Phi(m), \\
+S_3 &:= \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\Nm q}{Q}\right) \frac{\lambda_{d,r_1}\overline{\lambda_{d,r_2}}}{\varphi(q d r_1)\varphi(q d r_2)} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{\substack{m \in \OO \\ (m n_1, q d r_1) \sim (m n_2, q d r_2) \sim 1}} \Phi(m), \\
+S^{(0)} &:= M \tpsi(0) \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\Nm q}{Q}\right) \frac{\lambda_{d,r_1}\overline{\lambda_{d,r_2}}}{\varphi(q d)\,\Nm(q d r_1 r_2)} \sum_{\substack{(n_1, q d r_1) \sim 1 \\ (n_2, q d r_2) \sim 1}} \alpha_{n_1}\overline{\alpha_{n_2}}.
+\end{align*}
+
+\begin{lemma}\label{lem:D}
+Suppose $M N \asymp X$, $N \le X^{1/2}$, $Q D \le N X^{-\eps/2}$, $D \le y_0^2$, $Q D R \le X^{5/8}$ and $N^{3/2} D R \le X^{1 - \eps}$. Then
+\[
+S_2 = S^{(0)} + O\!\left(\frac{M N^2}{Q D z_0^{1/4}}\right), \qquad S_3 = S^{(0)} + O\!\left(\frac{M N^2}{Q D z_0^{1/4}}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $J := 2(\log\log X)^3$ and $\Delta_0 := 2^J$. Every $k \in \OO$ with $0 < \Nm k \le X^2$ has at most $J$ prime factors of norm $\ge z_0$, hence at most $\Delta_0$ $z_0$-rough divisors, each with $\tau \le \Delta_0$; and $\Delta_0^4 \le z_0^{1/4}$ for large $X$. From $\varphi(x y) = \varphi(x)\Nm(y)\prod_{\fp \mid y, \fp \nmid x}(1 - 1/\Nm\fp)$ we get, for $z_0$-rough $r$,
+\begin{equation}\label{eq:phi-rough}
+\frac{1}{\varphi(x r)} = \frac{1 + O(\log X / z_0)}{\varphi(x)\,\Nm r}.
+\end{equation}
+
+\emph{(a) Removing $(m, r_2) \sim 1$ in $S_2$.} The congruence already gives $(m, q d) \sim 1$. Let $S_2^\sharp$ be $S_2$ without the condition $(m, r_2) \sim 1$. For fixed $m$,
+\[
+\sum_{\substack{\Nm r_2 \le 2R \\ (m, r_2) \not\sim 1}} \frac{\tau(r_2)}{\varphi(r_2)} \le \sum_{\substack{\fp \mid m \\ \Nm\fp \ge z_0}} \frac{2}{\varphi(\fp)} \sum_{\Nm r' \le 2R} \frac{\tau(r')}{\varphi(r')} \ll \frac{(\log X)^3}{z_0}.
+\]
+For fixed $q, d, n_1$, interchanging summations and using $m n_1 - a \ne 0$ and $Q D \le M$,
+\[
+\sum_{r_1} \tau(r_1) \sum_{m n_1 \equiv a\,(q d r_1)} \Phi(m) \le \sum_{\substack{\Nm m \le 5M/2 \\ m n_1 \equiv a\,(q d)}} \ \sum_{\substack{r_1 \mid m n_1 - a \\ P^-(r_1) \ge z_0}} \tau(r_1) \ll \Delta_0^2 \frac{M}{Q D}.
+\]
+With $\varphi(q d r_2) \ge \varphi(q)\varphi(d)\varphi(r_2)$, $\sum_q \psi_0 / \varphi(q) \ll \log X$ and $\sum_d \tau(d)^2 / \varphi(d) \ll (\log X)^4$, this gives $|S_2 - S_2^\sharp| \ll M N^2 / (Q D z_0^{1/2})$.
+
+\emph{(b) Poisson summation in $m$.} With $c = q d r_1$,
+\[
+\sum_{m \equiv a \bar{n}_1\,(c)} \Phi(m) = \frac{M}{\Nm c} \sum_{h \in \OO} \tpsi\!\left(\frac{M \Nm h}{\Nm c}\right) \eC\!\left(\frac{a h \bar{n}_1}{c}\right).
+\]
+Let $H_1 := 20 X^{\eps_0} Q D R / M$. The terms with $\Nm h > H_1$ contribute $O(X^{-100})$; the term $h = 0$ gives $S^{(0)} + O(M N^2 (\log X)^{O(1)} / (Q D z_0))$ by~\eqref{eq:phi-rough}. Hence $S_2^\sharp = S^{(0)} + M E_1 + O(M N^2 / (Q D z_0^{1/2}))$, where
+\[
+E_1 := \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\Nm q}{Q}\right) \frac{\lambda_{d,r_1}\overline{\lambda_{d,r_2}}}{\varphi(q d r_2)\,\Nm(q d r_1)} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{0 < \Nm h \le H_1} \tpsi\!\left(\frac{M \Nm h}{\Nm(q d r_1)}\right) \eC\!\left(\frac{a h \bar{n}_1}{q d r_1}\right).
+\]
+
+\emph{(c) Bound for $E_1$.} (c1) For a unit $u$, replacing $q$ by $u q$ amounts to replacing $h$ by $u^{-1} h$, and the range of $h$ is invariant; so the sum over normalized $q$ is $\frac14$ of the sum over $q \in \OO \setminus \{0\}$. (c2) We expand
+\[
+\frac{1}{\varphi(q d r_2)} = \frac{\varrho(d r_2)}{\Nm(q d r_2)} \sum_{e \mid q,\ (e, d r_2) \sim 1} \frac{\mu^2(e)}{\varphi(e)}, \qquad \varrho(y) := \frac{\Nm y}{\varphi(y)} \ll \log X.
+\]
+(c3) The condition $(q, a n_2) \sim 1$ is opened by M\"obius inversion over $f \mid (q, a n_2)$ ($\ll_a \Delta_0$ values). Let $g$ generate $\operatorname{lcm}(e, f)$; then $q = g q'$, and terms exist only if $(g, n_1) \sim 1$. (c4) As $(n_1, q d r_1) \sim 1$,
+\[
+\frac{\bar{n}_1}{q d r_1} \equiv -\frac{\overline{q d r_1}}{n_1} + \frac{1}{n_1 q d r_1} \pmod{\OO},
+\]
+and $|a h / (n_1 q d r_1)| \le (\Nm(a) H_1 / (N Q D R))^{1/2} \ll X^{-1/2 + \eps_0}$. Replacing $\eC(a h / (n_1 q d r_1))$ by $1$ costs, summing trivially, $\ll \frac{N^2}{Q D} X^{o(1)} H_1 X^{-1/2 + \eps_0} \ll \frac{N^2}{Q D} X^{-3/8 + 3\eps_0}$, since $H_1 \ll X^{1/8 + \eps_0}$. (c5) For fixed $h, n_1, d, r_1, g$, with $b :\equiv -a h\,\overline{g d r_1} \pmod{n_1}$ and
+\[
+W(z) := \psi_0\!\left(\frac{\Nm(g)|z|^2}{Q}\right) \tpsi\!\left(\frac{M \Nm h}{\Nm(g d r_1)|z|^2}\right) \frac{1}{\Nm(g)^2 |z|^4},
+\]
+it remains to bound $\Sigma := \sum_{q' \in \OO,\ (q', n_1) \sim 1} W(q')\,\eC(b\,\overline{q'} / n_1)$. Splitting into classes modulo $n_1$ and applying Poisson summation,
+\[
+\Sigma = \frac{1}{\Nm n_1} \sum_{k \in \OO} \widehat{W}\!\left(\frac{k}{n_1}\right) S(b, k; n_1), \qquad \widehat{W}(\xi) := \int_{\C} W(z)\,\eC(-\xi z)\,d^2 z.
+\]
+$W$ is supported on $|z|^2 \asymp \rho^2 := Q / \Nm g$, $|W| \ll Q^{-2}$, and each derivative costs $\ll X^{\eps_0}/\rho$ because $M \Nm h / (\Nm(g d r_1)|z|^2) \ll X^{\eps_0}$. Integrating by parts with the Laplacian,
+\[
+\widehat{W}(\xi) \ll_{K'} \frac{1}{Q\,\Nm g}\left(1 + \frac{|\xi|\rho}{X^{\eps_0}}\right)^{-2K'},
+\]
+so the terms with $\Nm k > K_0 := X^{4\eps_0}\Nm(n_1)\Nm(g)/Q$ contribute $O(X^{-100})$. For $k = 0$, $|S(b, 0; n_1)| \le \Delta_0\,\Nm(\gcd(a h, n_1))$. For $k \ne 0$ the Weil bound gives $|S(b, k; n_1)| \ll \Delta_0\,\Nm(\gcd(k, n_1))^{1/2} N^{1/2}$, and $\sum_{0 < \Nm k \le K_0} \Nm(\gcd(k, n_1))^{1/2} \ll \Delta_0 K_0$. Therefore
+\[
+\Sigma \ll \Delta_0^2\left(\frac{\Nm(\gcd(a h, n_1))}{N Q\,\Nm g} + \frac{X^{4\eps_0} N^{1/2}}{Q^2}\right) + X^{-100}.
+\]
+(c6) Using $\sum_{0 < \Nm h \le H_1} \Nm(\gcd(a h, n_1)) \ll_a \Delta_0 H_1$, $\sum_e \mu^2(e)/\varphi(e) \ll \log X$, and the sum over $d, r_1, r_2$ of the weights $\ll (\log X)^{O(1)}/D$,
+\[
+E_1 \ll \frac{N^2}{Q D} X^{o(1)} H_1\left(\frac{1}{N} + \frac{X^{4\eps_0} N^{1/2}}{Q}\right) + \frac{N^2}{Q D} X^{-3/8 + 3\eps_0}.
+\]
+Here $H_1 / N \ll X^{\eps_0} Q D R / X \le X^{-3/8 + \eps_0}$ and $H_1 N^{1/2} / Q \ll X^{\eps_0} N^{3/2} D R / X \le X^{\eps_0 - \eps}$. Hence $E_1 \ll N^2 / (Q D X^{\eps/2})$.
+
+\emph{(d) $S_3$.} One removes $(m, r_1 r_2) \sim 1$ as in~(a). Then $\sum_{(m, q d) \sim 1} \Phi(m) = \sum_{e \mid q d} \mu(e) \sum_{e \mid m} \Phi(m)$, and by Poisson summation on $e\OO$, $\sum_{e \mid m} \Phi(m) = \frac{M}{\Nm e}\tpsi(0) + O(X^{-100})$ since $M / \Nm e \ge X^{\eps/2}$. This gives $M \tpsi(0)\varphi(q d)/\Nm(q d)$, and~\eqref{eq:phi-rough} yields $S^{(0)}$.
+\end{proof}
+
+\section{Sums of Kloosterman sums and the exponential sum bound}\label{sec:kl}
+
+\begin{lemma}[Analogue of {\cite[Lemma~4.1]{Pas25}}]\label{lem:C}
+Let $\eps' > 0$, $a \in \OO \setminus \{0\}$, $1 \ll S, F, K, C, H \ll X^{O(1)}$, $\Phi_1, \Phi_2 \in C_c^\infty$ supported on $t \asymp 1$,
+\[
+\phi(h_1, h_2) := \Phi_1\!\left(\frac{\Nm h_1}{H}\right)\Phi_2\!\left(\frac{\Nm h_2}{H}\right)\eC(h_1 \alpha_1 + h_2 \alpha_2), \qquad \min_i T_H(\alpha_i) \ll X^{\eps'},
+\]
+and $\Phi : \C^3 \to \C$ smooth, supported on $\Nm f \asymp F$, $\Nm k \asymp K$, $\Nm c \asymp C$, with $|f|^{j_1}|k|^{j_2}|c|^{j_3}\,\partial_f^{j_1}\partial_k^{j_2}\partial_c^{j_3}\Phi \ll X^{(j_1 + j_2)\eps'}$. Put $\ell := h_1 s_2 - h_2 s_1$. Then
+\begin{multline*}
+\cK_0 := \sum_{\substack{\Nm s_1, \Nm s_2 \sim S \\ (s_1 s_2, a) \sim 1}} \Biggl| \sum_{f, k \in \OO} \sum_{\substack{h_1, h_2 \\ \ell \ne 0}} \phi(h_1, h_2) \sum_{(c, s_1 s_2) \sim 1} \Phi(f, k, c)\,S(f k\,\overline{s_1 s_2}, a\ell; c) \Biggr| \\
+\ll_{\eps', a} X^{O(\eps')} \left(1 + \frac{C\sqrt{F}}{S^2\sqrt{H^2/(H + S)}}\right)^{\theta} \sqrt{H^2 S^3 (H + S) F K} \\
+\times \left(\frac{C^2}{S}(F K + S^2)(H + S) + F K H S\right)^{1/2}.
+\end{multline*}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} Let $s_0$ be the normalized generator of $\gcd(s_1, s_2)$, $s_i = s_0 s_i'$, $\ell = s_0 \ell'$, $\ell' = h_1 s_2' - h_2 s_1' \ne 0$. Since $(s_0, c) \sim 1$, the shift identity gives $S(f k\,\overline{s_0^2 s_1' s_2'}, a s_0 \ell'; c) = S(f k\,\overline{s_0 s_1' s_2'}, a\ell'; c)$. Putting $\Nm s_0 \sim S_0$ in dyadic ranges, $\cK_0 \ll (\log X)\sup_{S_0 \ll S}\cK_1(S_0)$.
+
+\emph{Step 2.} Let $r := s_0 s_1' s_2'$, so $\Nm r \asymp \cR := S^2 / S_0$, and $n := a\ell'$, $0 < \Nm n \ll_a H S / S_0$; insert a smooth radial partition $\Psi(\Nm n / \cN)$. Each $r$ has $X^{o(1)}$ factorizations; choosing the one attaining the maximum,
+\[
+\cK_1 \ll X^{o(1)} \sup_{\cN \ll_a H S / S_0} \cK_2, \qquad \cK_2 := \sum_{\Nm r \asymp \cR} \Biggl| \sum_{f, k} \sum_n a_{n,r}\Psi\!\left(\frac{\Nm n}{\cN}\right) \sum_{(c, r) \sim 1} \Phi(f, k, c)\,S(f k \bar{r}, n; c) \Biggr|,
+\]
+with $a_{n,r} := \sum_{a(h_1 s_2' - h_2 s_1') = n} \phi(h_1, h_2)$. (If $r = u\tilde{r}$ with $\tilde{r}$ normalized and $u$ a unit, $u$ is absorbed into $k$; the class of weights $\Phi$ is rotation invariant.)
+
+\emph{Step 3.} $(a_{n,r})$ is of the type in~(LS) with $(\ell_1, \ell_2) = (s_2', -s_1')$, $L = S / S_0$ and level $q = r$: indeed $(\ell_1, \ell_2) \sim 1$, $\Nm r \asymp S^2 / S_0 \ge L^2$ and $(a, r) \sim 1$. As $(H + L) L \le (H + S) S / S_0$,
+\[
+Y \gg_a X^{-\eps'}\frac{\cN H S_0}{(H + S) S}, \qquad A_r = \|a_{\cdot, r}\|_2 + \sqrt{\cN\left(\frac{H S_0}{S} + \frac{H^2 S_0^2}{S^2}\right)}.
+\]
+
+\emph{Step 4.} We claim
+\begin{equation}\label{eq:Anorm}
+\|A_r\|_2^2 \ll X^{o(1)}\,\cN (H S + H^2 S_0).
+\end{equation}
+The second terms sum to $\asymp \cN(H S + H^2 S_0)$. And $\sum_r \|a_{\cdot, r}\|_2^2$ is at most the number of $(n, s_0, s_1', s_2', h_1, h_2, h_1', h_2')$ with $h_1 s_2' - h_2 s_1' = h_1' s_2' - h_2' s_1' = n / a$. Choose $n$ ($\ll \cN$), $s_0$ ($\ll S_0$), $(s_2', h_1)$ ($\ll H S / S_0$); then $h_2 s_1' = h_1 s_2' - n/a \ne 0$ is determined, giving $X^{o(1)}$ pairs $(s_1', h_2)$; from $(h_1 - h_1') s_2' = (h_2 - h_2') s_1'$ and $(s_1', s_2') \sim 1$ we get $h_1' \equiv h_1 \pmod{s_1'}$, with $\ll 1 + H S_0 / S$ choices, and $h_2'$ is then determined.
+
+\emph{Step 5.} By~(Kl) with $R = \cR$, $(M_1, M_2) = (F, K)$ and unimodular $w_r$,
+\begin{multline*}
+\cK_2 \ll X^{O(\eps')}\left(1 + \frac{C\sqrt{F}}{\cR\sqrt{\cN H S_0 / ((H + S) S)}}\right)^{\theta}\sqrt{\cN(H S + H^2 S_0)\,\cR F K} \\
+\times \left(\frac{C^2}{\cR}(F K + \cR)(\cN + \cR) + F K \cN\right)^{1/2}.
+\end{multline*}
+The right-hand side is increasing in $\cN$. With $\cN = H S / S_0$, $\cR = S^2 / S_0$ and $c_0 := C\sqrt{F}/(S^2\sqrt{H^2/(H+S)})$ it becomes $X^{O(\eps')}(1 + c_0 S_0)^\theta\sqrt{P_1}\sqrt{P_2}$ with
+\begin{align*}
+P_1 &= \frac{H S}{S_0}(H S + H^2 S_0)\frac{S^2}{S_0} F K \le \frac{1}{S_0}\,H^2 S^3 (H + S) F K, \\
+P_2 &= \frac{C^2 S_0}{S^2}\left(F K + \frac{S^2}{S_0}\right)\frac{H S + S^2}{S_0} + \frac{F K H S}{S_0} \le \frac{C^2}{S}(F K + S^2)(H + S) + F K H S.
+\end{align*}
+Since $(1 + c_0 S_0)^\theta S_0^{-1/2} \le (1 + c_0)^\theta S_0^{\theta - 1/2} \le (1 + c_0)^\theta$, the lemma follows.
+\end{proof}
+
+\begin{lemma}[Analogue of {\cite[Lemma~4.2]{Pas25}}]\label{lem:B}
+Let $a \ne 0$, $d$ with $(a, d) \sim 1$, $M N \asymp X$, and $Q, R, S \gg 1$ with $Q \le N$ and
+\begin{equation}\label{eq:45}
+N^2 R^2 S \le X^{1 - 8\eps}, \qquad N^{\frac{2 + \theta}{2 - 2\theta}} R\,S^{\frac{4 - 5\theta}{2 - 2\theta}} \le X^{1 - 16\eps}, \qquad N^{\frac{1 + \theta}{1 - \theta}} Q^{\frac{1 - 3\theta}{1 - \theta}} R^2 S^5 \le X^{2 - 32\eps}.
+\end{equation}
+Let $1 \ll H \le X^{2\eps_0} Q R^2 S^2 / M$, $\omega \in \C$ with $T_H(\omega) \le X^{2\eps_0}$, $\Psi \in C_c^\infty$ supported on $t \asymp 1$, $B_1, B_2 > 0$, and let $(\eta_q), (\gamma_r), (\lambda_s), (\alpha_n)$ be $1$-bounded. Put
+\begin{multline*}
+\cW := \sum_{\substack{\Nm q \asymp Q \\ (q, a) \sim 1}} \eta_q \sideset{}{^*}\sum_{\substack{\Nm r_1, \Nm r_2 \sim R \\ \Nm s_1, \Nm s_2 \sim S}} \frac{\gamma_{r_1}\lambda_{s_1}\overline{\gamma_{r_2}\lambda_{s_2}}}{\Nm(r_1 r_2 s_1 s_2 q)} \sideset{}{^{**}}\sum_{\Nm n_1, \Nm n_2 \sim N} \alpha_{n_1}\overline{\alpha_{n_2}} \\
+\times \sum_{h \in \OO} \eC(h\omega)\Psi\!\left(\frac{\Nm h}{H}\right)\eC\!\left(\frac{a h (n_1 - n_2)\,\overline{n_2 r_1 s_1 d q}}{n_1 r_2 s_2}\right),
+\end{multline*}
+where $*$ means $(r_1 s_1, a r_2 s_2) \sim (r_2 s_2, a q d r_1 s_1) \sim 1$ and $\Nm(r_j s_j) \le B_j$, and $**$ means $n_1 \equiv n_2 \pmod{q d}$, $(n_1 r_2 s_2, n_2 q d r_1 s_1) \sim 1$, $n_1 \ne n_2$. Then $\cW \ll N^2 / (Q X^{2\eps})$.
+\end{lemma}
+
+\begin{proof}
+From~\eqref{eq:45}, $Q, R \ge 1$ and $Q \le N$,
+\begin{gather}
+N R^2 S^5 \le X^{2 - 32\eps}, \qquad N R S^2 \le (N^2 R^2 S)^{1/3}(N R^2 S^5)^{1/3} \le X^{1 - 13\eps}, \label{eq:52}\\
+H \le X^{2\eps_0}\,\frac{N^2 R^2 S}{X}\cdot\frac{Q}{N}\cdot S\cdot\frac{X}{M N} \ll X^{-7\eps} S. \label{eq:53}
+\end{gather}
+
+\emph{Reduction.} Write $n_1 - n_2 = f d q$ with $0 < \Nm f \le F_0 := 8N/Q$. As $(d q, n_1 r_2 s_2) \sim 1$, the phase becomes $\eC(a h f\,\overline{n_2 r_1 s_1}/(n_1 r_2 s_2))$, and $\eta_q$, $1/\Nm q$ and the conditions on $q$ depend on $(f, n_1, n_2, r_2, s_2)$. The condition $\Nm(r_1)\Nm(s_1) \le B_1$ is separated by
+\[
+\ind_{\Nm(r_1)\Nm(s_1) \le B_1} = \int_0^1 \Bigl(\sum_{j \le B_1/\Nm r_1} e(-j u)\Bigr) e(\Nm(s_1) u)\,du
+\]
+at a cost $O(\log X)$. The inner variables $(s_1, h)$ are then tied to the outer ones $(f, n_1, n_2, r_1, r_2, s_2)$ only through the phase and $(s_1, c) \sim 1$, where $b := n_2 r_1$, $c := n_1 r_2 s_2$, $(b, c) \sim 1$, $\Nm b \asymp B := N R$, $\Nm c \asymp C_0 := N R S$. The outer coefficient is $\ll 1/(R^2 S Q)$ and there are $\ll X^{o(1)}(N^2/\Nm d) R^2 S$ outer tuples. By Cauchy--Schwarz, the divisor bound and radial majorants,
+\begin{gather*}
+|\cW|^2 \ll X^{o(1)}\frac{N^2}{R^2 S^3 Q^2}\,\cW_4, \\
+\cW_4 := \sum_{\substack{b, c, f \in \OO \\ (b, c) \sim 1}} \psi_0\!\left(\tfrac{\Nm b}{B}\right)\psi_0\!\left(\tfrac{\Nm c}{C_0}\right)\psi_0\!\left(\tfrac{\Nm f}{F_0}\right)\Biggl|\sum_{\substack{\Nm s \sim S \\ (s, c) \sim 1}} \lambda_s' \sum_h \eC(h\omega)\Psi\!\left(\tfrac{\Nm h}{H}\right)\eC\!\left(\tfrac{a h f\,\overline{b s}}{c}\right)\Biggr|^2
+\end{gather*}
+(with $F_0$ over $O(\log X)$ dyadic ranges $\le 8N/Q$ and $|\lambda_s'| \le 1$). It suffices to show $\cW_4 \ll X^{-6\eps} N^2 R^2 S^3$.
+
+\emph{Step 1 (moving $f$).} Split according to the normalized $g := \gcd(f, c)$, $f = g f'$, $c = g c'$, so that $f\,\overline{b s}/c = f'\,\overline{b s}/c'$. Relaxing $(b, c) \sim 1$ to $(b, c') \sim 1$ and putting $C := C_0/\Nm g$, $F := F_0/\Nm g$, we get $\cW_4 \le \sum_g \cW_5(g)$ with
+\begin{gather*}
+\cW_5 := \sum_{(b f, c) \sim 1} \psi_0\!\left(\tfrac{\Nm b}{B}\right)\psi_0\!\left(\tfrac{\Nm c}{C}\right)\psi_0\!\left(\tfrac{\Nm f}{F}\right)|W(f\bar{b}; c)|^2, \\
+W(x; c) := \sum_{\substack{\Nm s \sim S \\ (s, c) \sim 1}} \lambda_s' \sum_h \eC(h\omega)\Psi\!\left(\tfrac{\Nm h}{H}\right)\eC\!\left(\tfrac{a h x \bar{s}}{c}\right).
+\end{gather*}
+Since $\sum_g 1/\Nm g \ll \log X$ it suffices to show
+\begin{equation}\label{eq:54}
+\cW_5 \ll X^{-7\eps}\,\frac{N^2 R^2 S^3}{\Nm g}.
+\end{equation}
+
+\emph{Step 2 (opening the square).} Grouping by $x \equiv f\bar{b}$, dropping $(f, c) \sim 1$ by positivity and replacing $x$ by $\bar{x}$,
+\begin{multline*}
+\cW_5 \le \sum_{s_1, s_2} \lambda_{s_1}'\overline{\lambda_{s_2}'} \sum_{h_1, h_2} \phi(h_1, h_2) \sum_f \psi_0\!\left(\tfrac{\Nm f}{F}\right) \sum_{(c, s_1 s_2) \sim 1} \psi_0\!\left(\tfrac{\Nm c}{C}\right) \\
+\times \sum_{x \in (\OO/c)^\times} \eC\!\left(\frac{a\ell\,\overline{s_1 s_2}\,\bar{x}}{c}\right) \sum_{b \equiv x f\,(c)} \psi_0\!\left(\tfrac{\Nm b}{B}\right),
+\end{multline*}
+with $\ell := h_1 s_2 - h_2 s_1$ and $\phi(h_1, h_2) := \eC((h_1 - h_2)\omega)\Psi(\Nm h_1/H)\overline{\Psi}(\Nm h_2/H)$. Write $\cW_5 \le \cW_{\ell = 0} + \cW_{\ell \ne 0}$.
+
+\emph{Step 3 (diagonal).} For given $b, c, f$ there are at most $\Nm(\gcd(b, c, f))$ units $x$ modulo $c$ with $x f \equiv b$, and $\sum_{b, c, f}\Nm(\gcd(b, c, f)) \ll B C F$. The number of $(h_1, h_2, s_1, s_2)$ with $h_1 s_2 = h_2 s_1$ is $\ll X^{o(1)} H S$. Hence
+\[
+\cW_{\ell = 0} \ll X^{o(1)} H S \cdot F C B \ll \frac{X^{3\eps_0} N^4 R^4 S^4}{X\,\Nm(g)^2},
+\]
+which satisfies~\eqref{eq:54} by $N^2 R^2 S \le X^{1 - 8\eps}$.
+
+\emph{Step 4 (completing in $b$).} By Poisson summation,
+\[
+\sum_{b \equiv x f\,(c)} \psi_0\!\left(\frac{\Nm b}{B}\right) = \frac{B}{\Nm c}\sum_{k \in \OO} \tpsi\!\left(\frac{B\,\Nm k}{\Nm c}\right)\eC\!\left(\frac{k x f}{c}\right),
+\]
+and the sum over $x$ gives $S(a\ell\,\overline{s_1 s_2}, k f; c) = S(k f\,\overline{s_1 s_2}, a\ell; c)$. So $\cW_{\ell \ne 0} = \cW_6 + \cW_7$ with $\cW_6$ the term $k = 0$.
+
+\emph{Step 5 ($k = 0$).} Since $|S(0, a\ell; c)| \le \sum_{\delta \mid (a\ell, c)}\Nm\delta$,
+\[
+\cW_6 \ll X^{o(1)} S^2 H^2 F B \ll \frac{X^{5\eps_0}\,Q R^5 S^6 N^4}{X^2\,\Nm g},
+\]
+which satisfies~\eqref{eq:54} because, by $Q \le N$ and~\eqref{eq:52}, $N^2 Q R^3 S^3 \le (N^2 R^2 S)^{4/3}(N R^2 S^5)^{1/3} \le X^{2 - 21\eps}$.
+
+\emph{Step 6 ($k \ne 0$).} Terms with $\Nm k > X^{\eps_0} C / B$ contribute $O(X^{-100})$. Put $\Nm k \asymp K \le X^{\eps_0} C / B$ in smooth dyadic ranges and apply Lemma~\ref{lem:A} with $(M, C_0, h) \leftarrow (B, C, k)$:
+\[
+\frac{B}{\Nm c}\tpsi\!\left(\frac{B\,\Nm k}{\Nm c}\right) = \frac{B}{C}\cdot\frac{1}{B}\int_{|w|^2 \asymp B}\psi_0\!\left(\frac{|w|^2\Nm c}{C B}\right)\eC(k\omega_w')\,d^2 w, \qquad |k\omega_w'| \ll X^{\eps_0/2}.
+\]
+For fixed $w$ and $K$ the weight $\psi_0(\Nm f/F)\,\Psi_K(\Nm k/K)\eC(k\omega_w')\,\psi_0(\Nm c/C)\psi_0(|w|^2\Nm c/(C B))$ satisfies the hypotheses of Lemma~\ref{lem:C} with $\eps' = \eps_0$, $\alpha_1 = \omega$, $\alpha_2 = -\omega$. Hence
+\begin{multline*}
+\cW_7 \ll X^{O(\eps_0)}\frac{B}{C}\left(1 + \frac{C\sqrt{F}}{S^2\sqrt{H^2/(H + S)}}\right)^\theta\sqrt{H^2 S^3 (H + S) F K} \\
+\times \left(\frac{C^2}{S}(F K + S^2)(H + S) + F K H S\right)^{1/2}.
+\end{multline*}
+By~\eqref{eq:53}, $H + S \asymp S$. With $K \le X^{\eps_0} C / B$,
+\[
+\frac{B}{C}\sqrt{\frac{F C}{B}}\left(\frac{C^3 F}{B} + C^2 S^2 + \frac{F C H S}{B}\right)^{1/2} = \sqrt{F C}\left(F C + B S^2 + \frac{F H S}{C}\right)^{1/2},
+\]
+so that
+\[
+\cW_7 \ll X^{O(\eps_0)}\left(1 + \frac{C\sqrt{F}}{S^{3/2} H}\right)^\theta H S^2\sqrt{F C}\,(F C + B S^2 + F H S)^{1/2}.
+\]
+The right-hand side is increasing in $B, C, F, H$. Since $C = C_0/\Nm g$ and $F = F_0/\Nm g$, the factor $\sqrt{F C}$ contributes $1/\Nm g$. Inserting $B = N R$, $C_0 = N R S$, $F_0 = 8N/Q$,
+\[
+\cW_7 \ll \frac{X^{O(\eps_0)}}{\Nm g}\left(1 + \frac{N^{3/2} R}{H\sqrt{S Q}}\right)^\theta\frac{H S^3 N^{3/2} R^{1/2}}{Q}\bigl(R(N + Q S) + H\bigr)^{1/2}.
+\]
+Inserting $H \asymp X^{2\eps_0} N Q R^2 S^2 / X$, and noting $H \le R Q S$ by~\eqref{eq:52},
+\[
+\cW_7 \ll \frac{X^{O(\eps_0)}}{\Nm g}\left(1 + \frac{X\sqrt{N}}{R S^{5/2} Q^{3/2}}\right)^\theta\frac{N^{5/2} R^3 S^5}{X}(N + Q S)^{1/2}.
+\]
+Using $(N + Q S)^{1/2} \le N^{1/2} + (Q S)^{1/2}$ and $Q^{-3\theta/2} \le 1$ in the first term,
+\[
+\cW_7 \ll \frac{X^{O(\eps_0)}}{\Nm g}\left[\frac{N^3 R^3 S^5}{X}\left(1 + \frac{X\sqrt{N}}{R S^{5/2}}\right)^\theta + \frac{N^{5/2} Q^{1/2} R^3 S^{11/2}}{X}\left(1 + \frac{X\sqrt{N}}{R S^{5/2} Q^{3/2}}\right)^\theta\right].
+\]
+Each of the four resulting terms is $\ll X^{-8\eps} N^2 R^2 S^3/\Nm g$ provided, respectively,
+\begin{align*}
+N R S^2 &\le X^{1 - 8\eps}, & N^{2 + \theta} R^{2 - 2\theta} S^{4 - 5\theta} &\le X^{2 - 2\theta - 16\eps}, \\
+N Q R^2 S^5 &\le X^{2 - 16\eps}, & N^{1 + \theta} Q^{1 - 3\theta} R^{2 - 2\theta} S^{5 - 5\theta} &\le X^{2 - 2\theta - 16\eps}.
+\end{align*}
+The first is~\eqref{eq:52}; the others follow from~\eqref{eq:45}:
+\begin{align*}
+N^{2 + \theta} R^{2 - 2\theta} S^{4 - 5\theta} &= \Bigl(N^{\frac{2 + \theta}{2 - 2\theta}} R S^{\frac{4 - 5\theta}{2 - 2\theta}}\Bigr)^{2 - 2\theta} \le X^{(1 - 16\eps)(2 - 2\theta)} \le X^{2 - 2\theta - 16\eps}, \\
+N Q R^2 S^5 &\le \Bigl(\frac{N}{Q}\Bigr)^{\frac{2\theta}{1 - \theta}} N Q R^2 S^5 = N^{\frac{1 + \theta}{1 - \theta}} Q^{\frac{1 - 3\theta}{1 - \theta}} R^2 S^5 \le X^{2 - 32\eps}, \\
+N^{1 + \theta} Q^{1 - 3\theta} R^{2 - 2\theta} S^{5 - 5\theta} &= \Bigl(N^{\frac{1 + \theta}{1 - \theta}} Q^{\frac{1 - 3\theta}{1 - \theta}} R^2 S^5\Bigr)^{1 - \theta} \le X^{(2 - 32\eps)(1 - \theta)} \le X^{2 - 2\theta - 16\eps}.
+\end{align*}
+For $C_2$ large, $X^{O(\eps_0)} \le X^{\eps}$ and~\eqref{eq:54} holds. Therefore $\cW_4 \ll X^{-6\eps} N^2 R^2 S^3$ and $\cW \ll N^2/(Q X^{2\eps})$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:P1}}\label{sec:proofP1}
+
+\emph{Step 0 (exponents).} For $\theta = 7/32$ we have $\frac{2 + \theta}{2 - 2\theta} = \frac{71}{50}$ and $\frac{4 - 5\theta}{2 - 2\theta} = \frac{93}{50} \le \frac{187}{100}$. By~\eqref{eq:H} and $Q_3 \ge 1$,
+\[
+N^{71/50} Q_2^{93/50} Q_3 \le (N^2 Q_2 Q_3^2)^{21/50}(N^2 Q_2^5 Q_3^2)^{29/100} \le X^{1 - 17.9\eps},
+\]
+and, by $Q_1 \le N$, $N^{\frac{1 + \theta}{1 - \theta}} Q_1^{\frac{1 - 3\theta}{1 - \theta}} Q_2^5 Q_3^2 \le N^2 Q_2^5 Q_3^2 \le X^{2 - 40\eps}$. Hence~\eqref{eq:45} holds with $(Q, R, S) = (Q_1', Q_3', Q_2')$ for all $Q_i' \le 4 Q_i$.
+
+\emph{Step 1 (dispersion).} Factor $q_2 = q_2' q_2''$, $q_3 = q_3' q_3''$ into $z_0$-rough and $z_0$-smooth parts. By~\cite[Lemma~4.1]{ArzG1} the terms with $\max(\Nm q_2'', \Nm q_3'') > y_0$ contribute $O(X(\log X)^{-A})$. Put $q := q_1$, $d := q_2'' q_3''$, $r := q_2' q_3'$ and
+\[
+\lambda_{d,r} := \sum_{q_2'' q_3'' = d}\ \sum_{q_2' q_3' = r} \lambda_{q_2' q_2''}\nu_{q_3' q_3''},
+\]
+with $\Nm d \sim D \le y_0^2$, $\Nm r \sim R$, $D R \asymp Q_2 Q_3$. By Cauchy--Schwarz in $(q, d, m)$ with the majorant $\Phi$, the sum $\mathcal{S}$ of the theorem satisfies $|\mathcal{S}|^2 \ll M D Q (\log X)^{O(1)}(S_1 - 2\operatorname{Re} S_2 + S_3)$, with $S_2, S_3$ as in~\S\ref{sec:tools} and $S_1$ as in~\cite[Proposition~4.2]{ArzG1}. The hypotheses of Lemma~\ref{lem:D} hold: $Q D \le Q_1 y_0^2 \le N X^{-\eps/2}$; $Q D R \ll Q_1 Q_2 Q_3 \le X^{5/8 - 10\eps}$ by~\eqref{eq:58}; $N \le X^{1/2}$; and $N^{3/2} D R \ll N^{1/2}\cdot N Q_2 Q_3 \le X^{7/8}$. By Lemma~\ref{lem:D} and Steps~2--3 of the proof of~\cite[Proposition~4.2]{ArzG1} (which use only $N > Q D (\log X)^{C_1}$, the roughness of $n$ and $r$, the Siegel--Walfisz condition and Huxley's large sieve),
+\[
+|\mathcal{S}| \ll \frac{X}{(\log X)^A} + M (D Q)^{1/2}(\log X)^{O(1)}|E_2|^{1/2},
+\]
+where, with $c := q d r_1 r_2$,
+\[
+E_2 := \sum_q \psi_0\!\left(\tfrac{\Nm q}{Q}\right)\sum_d \sideset{}{^*}\sum_{r_1, r_2}\frac{\lambda_{d,r_1}\overline{\lambda_{d,r_2}}}{\Nm c}\sideset{}{^{**}}\sum_{n_1, n_2}\alpha_{n_1}\overline{\alpha_{n_2}}\sum_{h \ne 0}\tpsi\!\left(\tfrac{M\Nm h}{\Nm c}\right)\eC\!\left(\frac{a h\,\overline{n_1 r_2}}{q d r_1} + \frac{a h\,\overline{n_2 q d r_1}}{r_2}\right)
+\]
+(with $(r_1, a r_2) \sim (r_2, a q d r_1) \sim 1$, $n_1 \equiv n_2 \pmod{q d}$, $(n_1 r_2, n_2 q d r_1) \sim 1$, $\Nm(n_1 - n_2) \ge N/(\log X)^{C_1}$). It suffices to prove $E_2 \ll N^2/(Q D X^{\eps})$.
+
+\emph{Step 2 (truncation, B\'ezout, separation).} Let $H_2 := 20 X^{\eps_0} Q D R^2 / M$. Insert a smooth dyadic partition in $\Nm h$; ranges $H' > H_2$ contribute $O(X^{-100})$. For $H' \le H_2$, by~\cite[(4.3)]{ArzG1},
+\[
+\frac{a h\,\overline{n_1 r_2}}{q d r_1} + \frac{a h\,\overline{n_2 q d r_1}}{r_2} \equiv \frac{a h (n_1 - n_2)\,\overline{n_2 q d r_1}}{n_1 r_2} + \frac{a h}{q d r_1 r_2 n_1} \pmod{\OO},
+\]
+and $|a h/(q d r_1 r_2 n_1)| \ll X^{-1/2 + \eps_0}$. Replacing the corresponding factor by $1$ costs
+\[
+\ll \frac{N^2}{Q D}\,X^{o(1) + 2\eps_0}\,\frac{Q D R^2}{M X^{1/2}} \ll \frac{N^2}{Q D}\,X^{-1/4 + 3\eps_0},
+\]
+because $Q D R^2 \ll Q_1 (Q_2 Q_3)^2 \le (N Q_2 Q_3)^2/N \le X^{5/4}/N$ and $M X^{1/2} \asymp X^{3/2}/N$. By Lemma~\ref{lem:A} with $C_0 := Q D R^2$ and Mellin inversion in $\Nm q\,\Nm r_1\,\Nm r_2$,
+\[
+E_2 \ll (\log X)\sum_{\Nm d \sim D}\frac{1}{\Nm d}\,\sup_{H' \le H_2}\,\sup_{w, t}\,|\mathcal{E}'(d; H', w, t)| + \frac{N^2}{Q D X^{1/5}},
+\]
+where $\mathcal{E}'$ carries the weight $\eta_q := \psi_0(\Nm q/Q)\Nm(q)^{-it}$, coefficients $\lambda_{d,r_j}\Nm(r_j)^{\mp it}$, the factor $1/\Nm(q r_1 r_2)$, the $h$-weight $\eC(h\omega_w)\Psi(\Nm h/H')$ with $T_{H'}(\omega_w) \ll X^{\eps_0}$, and the phase $\eC(a h (n_1 - n_2)\overline{n_2 q d r_1}/(n_1 r_2))$.
+
+\emph{Step 3 (conclusion).} Expanding $\lambda_{d,r_j}$ and fixing one of $X^{o(1)}$ choices of $(q_2'', q_3'')$ for each $j$, write $r_j = \rho_j s_j$ with $\Nm\rho_j \sim Q_3'$, $\Nm s_j \sim Q_2'$; the conditions $\Nm(\rho_j s_j) \sim R$ are differences of conditions $\Nm(\rho_j s_j) \le B_j$. Each resulting sum is a sum $\cW$ of Lemma~\ref{lem:B} with $(Q, R, S) = (Q_1', Q_3', Q_2')$: \eqref{eq:45} holds by Step~0, $Q_1' \le N$, and $H' \le H_2 \le X^{2\eps_0} Q R^2 S^2 / M$. Lemma~\ref{lem:B} gives $\cW \ll N^2/(Q X^{2\eps})$, hence $E_2 \ll N^2/(Q D X^{\eps})$ as $D \le y_0^2$. Summing over $O((\log X)^{O(1)})$ dyadic ranges proves Theorem~\ref{thm:P1}. \qed
+
+\begin{remark}
+Divisor-bounded sequences and a cut $\Nm(m n) \in I$ reduce to Theorem~\ref{thm:P1} as in~\cite[Proposition~4.5]{ArzG1}. The normalization of generators may be replaced, for odd ideals, by the generator $\equiv 1 \pmod{(1+i)^3}$.
+\end{remark}
+
+\section{The sixteen-band weight over $\Z[i]$}\label{sec:weight}
+
+\subsection{Ordering of prime ideals}\label{sec:order}
+Fix a total order $\prec$ on the prime ideals of $\OO$ refining the norm (ties, which occur only for conjugate pairs $\fp, \bar\fp$, are broken by the argument of the primary generator). Statements such as ``$\fl_2 \prec \fl_1$'' and sifting by ``primes preceding $\fl$'' refer to $\prec$. Buchstab's identity and the combinatorial sieve inequalities hold for any total order; the ideals divisible by both $\fp$ and $\bar\fp$ for some $\Nm\fp \ge X^{3/40}$ contribute $O(X^{37/40})$ elements to every count below.
+
+\subsection{The weight}
+Let $L := \log X$, $\cB := \{\varpi + h : \varpi \text{ prime},\ \Nm\varpi \le X\}$, and let $\mathcal{P}$ be the set of prime ideals not dividing $(h)$; $P(z)$ is the product of $\fp \in \mathcal{P}$ with $\Nm\fp < z$. As $h \in (1+i)\OO$, every $\beta \in \cB$ other than $O(1)$ exceptions is coprime to $(h)$. For an ideal $\fd$ set $\cB_{\fd} := \{\beta \in \cB : \fd \mid \beta\}$, so that $|\cB_{\fd}| = \pi_{\Z[i]}(X; \fd, -h)$, with density $1/\varphi(\fd)$ and~\cite[(2.2)--(2.3)]{ArzG1}
+\begin{equation}\label{eq:AV}
+|\cB|\prod_{\substack{\Nm\fp < X^{w} \\ \fp \nmid (h)}}\left(1 - \frac{1}{\Nm\fp - 1}\right) = (1 + o(1))\,\frac{e^{-\gamma}}{w}\,\PiZi(X; h).
+\end{equation}
+This is the normalization of~\cite[\S 3.2]{ArzQ} with $H(x)$ replaced by $\PiZi(X; h)$.
+
+The band walls $E_b = e_b/200$ with
+\[
+(e_0, \dots, e_{16}) = (15, 17, 19, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 50, 53, 55, 57),
+\]
+the base weight $M_0 = 840$, the integers $\Phi_b$ (Table~\ref{tab:bands}), $\Psi_{b,b'}$ (Table~\ref{tab:psi}) and $\mathrm{X}_{i_1,i_2,i_3}$ (Table~\ref{tab:chi}) are those of~\cite[\S 2]{ArzQ}. For $\beta \in \OO$ such that $(\beta)$ is squarefree and all its prime ideal factors have norm $\ge X^{3/40}$, let $n_b$ be the number of prime ideals $\fl \mid \beta$ with $\log_X\Nm\fl \in I_b$ ($I_b = [E_b, E_{b+1})$ for $b < 16$, $I_{16} = [E_{16}, \infty)$), and define $W_{\Z}(\beta) := W_{\Z}(\mathbf{n})$ by~\cite[(2.2)]{ArzQ}; set $W_{\Z}(\beta) := 0$ otherwise. Since $\Nm\beta \le X + O(\sqrt{X})$ and $14 \cdot \frac{3}{40} > 1$, $\Omega_{\Z[i]}(\beta) \le 13$ on the support.
+
+\begin{lemma}\label{lem:pointwise}
+For every $\beta \in \OO$, $M_0\,\ind_{\Omega_{\Z[i]}(\beta) \le 2} \ge W_{\Z}(\beta) - \ind_{\Omega_{\Z[i]}(\beta) \ge 3}[W_{\Z}(\beta)]_+$.
+\end{lemma}
+
+\begin{proof}
+This is~\cite[Lemma~2.2]{ArzQ}, a statement about the vector $\mathbf{n}$ only.
+\end{proof}
+
+With $S(\cB_{\fd}; \mathcal{P}, z) := \#\{\beta \in \cB_{\fd} : (\beta, P(z)) \sim 1\}$, define $S_1(X)$, $U_b(X)$, $P_{b,b'}(X)$, $T_{i_1,i_2,i_3}(X)$ as in~\cite[(2.4)--(2.7)]{ArzQ} with primes $\ell$ replaced by prime ideals $\fl$, sizes by norms and $<$ by $\prec$. Summing Lemma~\ref{lem:pointwise} over $\cB$ gives, as in~\cite[Proposition~2.3]{ArzQ},
+\begin{equation}\label{eq:row}
+M_0\,\pi_{1,2,\Z[i]}(X; h) \ge M_0 S_1 - \sum_b \Phi_b U_b + \sum_{b' \le b}\Psi_{b,b'}P_{b,b'} - \sum_{\cT_3}\mathrm{X}_{i_1,i_2,i_3}T_{i_1,i_2,i_3} - \mathcal{E}_{\ge 3}(X) + O\!\left(\frac{X}{L^5}\right),
+\end{equation}
+where $\mathcal{E}_{\ge 3}(X) := \sum_{\beta \in \cB,\ \Nm\beta > X/L^5,\ \Omega(\beta) \ge 3}[W_{\Z}(\beta)]_+$; the non-squarefree rough $\beta$ number $\ll \sum_{\Nm\fp \ge X^{3/40}} X/\Nm\fp^2 \ll X^{37/40}$.
+
+\subsection{Levels of distribution}
+Let $\vartheta(t) := \min\{\frac{1+t}{2}, 1 - \frac{3t}{2}\}$ and $\vartheta(t_1, t_2, t_3)$, $w_0$ be as in~\cite[(3.1)--(3.3)]{ArzQ}. By~\cite[Theorem~1.1(iii)]{ArzG2}, the conclusion of~\cite[Theorem~3.1]{ArzQ} (Pascadi's Theorem~5.4) holds over $\Z[i]$ for well-factorable linear sieve weights $\tilde\lambda^{\pm}(\fd)$ and prime ideals with $\Nm\fp_i \in (X^{t_i}, X^{t_i(1 + \eps^9)}]$, with $\pi(x; d, -2)$ replaced by $\pi_{\Z[i]}(X; \fd, -h)$.
+
+\begin{lemma}[Fixed-cutoff levels for $r \in \{0, 1, 2\}$]\label{lem:r012}
+The statement of~\cite[Lemma~3.2]{ArzQ} holds over $\Z[i]$: for cofactors $\mathfrak{c} \mid P(X^w)$, $0 < w \le 3/40$, the linear-sieve remainder is $O_A(X L^{-A})$ whenever \textup{(a)} $r = 0$ and $\vartheta \le (5 - 3w)/8 - \eps$; \textup{(b)} $r = 1$, $t_1 \le 1/3$ and $\vartheta \le \vartheta_0(t_1) - \eps$, or $t_1 \le 1/4$ and $\vartheta \le \max\{w_0(t_1, w, w), w_0(w, t_1, w)\} - \eps$; \textup{(c)} $r = 2$, $t_2 \le t_1 \le 1/3$ and $\vartheta \le \vartheta_0(t_1) - \eps$, or $t_1 \le 1/4$ and $\vartheta \le \max\{\vartheta_0(t_1), \vartheta_0(t_2), \vartheta_0(t_1 + t_2), w_0(t_1, t_2, w), w_0(t_2, t_1, w)\} - \eps$.
+\end{lemma}
+
+\begin{proof}
+The proof of~\cite[Lemma~3.2]{ArzQ} shows that every $d$ in the support factors as $d_1 d_2 d_3$ with $d_i \le D_i$, where $(D_1, D_2, D_3) = (N X^{-\delta}, X^{2\vartheta - 1}, X^{1 - \vartheta - \delta}/N)$ satisfies $N^2 D_2 D_3^2 = X^{1 - 2\delta}$ and $N^2 D_2^5 D_3^2 \le X^{2 - 2\delta}$, for every $N \in [X^{2\delta}, X^{1/3 + \delta}]$; this is~\eqref{eq:H} with $\eps$ replaced by $\delta/20$. It is a statement about the exponents $\log_X$ of the prime factors and holds verbatim for the norm exponents of the prime ideal factors of $\fd$. The passage from this factorization to the remainder bound is the argument of~\cite[\S 5.1, proof of Theorem~1.1(ii)--(iii)]{ArzG2}: Heath-Brown's identity over $\Z[i]$~\cite[Lemma~2.1]{ArzG1}, Theorem~\ref{thm:P1} on the pieces with a factor of norm in $[X^{2\delta}, X^{1/3 + \delta}]$, and~\cite[(2.5) and Proposition~2.2]{ArzG1} on the remaining pieces.
+\end{proof}
+
+\subsection{Sieve bounds}
+Let $\normF, \normf$ and the kernels $\mathcal{K}^{\pm}(L_{\mathrm{res}}, w)$ be as in~\cite[(3.5)--(3.6)]{ArzQ}. By~\eqref{eq:AV}, Iwaniec's linear sieve and the levels above, each of $S_1$, $U_b$, $P_{b,b'}$, $T_{i_1,i_2,i_3}$, divided by $\PiZi(X; h)$, is bounded by the same integrals of $\mathcal{K}^{\pm}$ against $\prod dt_j/t_j$ as in~\cite[\S 3.3]{ArzQ}: the measure arises from $\sum_{X^u < \Nm\fp \le X^v}(\Nm\fp - 1)^{-1} = \log(v/u) + O(1/L)$ (the inert primes contribute $O(X^{-u/2})$), and the Buchstab iterations use only~$\prec$. Consequently the certified bounds $S_1^-$, $U_b^+$, $P_{b,b'}^-$, $T_\tau^+$ of Tables~\ref{tab:bands} and~\ref{tab:ledger} apply:
+\begin{equation}\label{eq:R}
+\liminf_{X \to \infty}\frac{1}{M_0\,\PiZi(X; h)}\Bigl(M_0 S_1 - \sum_b\Phi_b U_b + \sum\Psi_{b,b'}P_{b,b'} - \sum\mathrm{X}_\tau T_\tau\Bigr) \ge R^-.
+\end{equation}
+
+\section{Wei's upper-sieve tree over $\Z[i]$}\label{sec:tree}
+
+Let $\mathcal{P}$ be the set of prime ideals of $\OO$ not dividing $(h)$, ordered by $\prec$, with size $\Nm\fp$ and density $g(\fp) := (\Nm\fp - 1)^{-1}$, extended multiplicatively to squarefree ideals (so $g(\fd) = 1/\varphi(\fd)$), and $V(y) := \prod_{\fp \in \mathcal{P},\ \Nm\fp < y}(1 - g(\fp))$. We record the three facts about $(\mathcal{P}, g)$ that are used:
+\begin{enumerate}[label=(S\arabic*),leftmargin=3em]
+\item every squarefree ideal coprime to $(h)$ is a product of distinct elements of $\mathcal{P}$ in a unique way, and $\prec$ is a total order refining $\Nm$;
+\item uniformly for $t$ in compact subsets of $(0, \infty)$, $V(X^t) = (1 + o(1))\frac{4}{\pi}\mathfrak{C}_{\Z[i]}(h)\frac{e^{-\gamma}}{t L}$, and uniformly for $0 < u_1 \le u < v \le v_1$, $\sum_{X^u < \Nm\fp \le X^v} g(\fp) = \log(v/u) + O_{u_1, v_1}(1/L)$;
+\item for $2 \le w \le z$, $\prod_{w \le \Nm\fp < z}(1 - g(\fp))^{-1} \le \frac{\log z}{\log w}\bigl(1 + \frac{C}{\log w}\bigr)$.
+\end{enumerate}
+(S1) is unique factorization of ideals. (S2) is~\cite[(2.2)]{ArzG1} together with Landau's prime ideal theorem with remainder $O(y \exp(-c\sqrt{\log y}))$; the inert primes $\fp = (p)$, of norm $p^2$, contribute $\sum_{p > X^{u/2}} (p^2 - 1)^{-1} \ll X^{-u/2}$. (S3) follows from Mertens' theorem for $\Q(i)$. Over $\Z$, with $\mathcal{P}$ the odd primes, $g(\ell) = (\ell - 1)^{-1}$ and $C_2$ in place of $\frac{4}{\pi}\mathfrak{C}_{\Z[i]}(h)$, (S1)--(S3) are the facts~\cite[(1.3)]{Wei2026} and the hypotheses of the linear sieve used in~\cite{Wei2026}.
+
+\begin{proposition}[Transfer of Wei's tree]\label{prop:W}
+Let $K \in \{K_4, K_{W4}\}$. For all sufficiently small $\zeta > 0$ there are $\eta, \eps_1 > 0$ and real weights $\rho_X(\fd)$, $|\rho_X(\fd)| \le 1$, supported on squarefree ideals $\fd$ coprime to $(h)$ with $\Nm\fd \le X^{5/8 + \sqrt{\eta}}$, such that:
+\begin{enumerate}[label=\textup{(W\arabic*)},leftmargin=3em]
+\item $\sum_{\fd \mid (\beta)} \rho_X(\fd) \ge \ind_{(\beta, P(X^{1/5})) \sim 1}$ for every $\beta \in \OO \setminus \{0\}$; in particular the left-hand side is $\ge 1$ for every prime $\beta$ with $\Nm\beta > X^{1/5}$, $\beta \nmid h$, and is $\ge 0$ always;
+\item for every $U \in [X^{2\zeta}, X^{1/3 + \zeta/2}]$, $\rho_X$ is a sum of $O((\log X)^{O(1)})$ terms $\gamma * \lambda * \nu$ and a remainder supported on $\Nm\fd \le X^{1/2 - \eps_1}$, where $\gamma, \lambda, \nu$ are $1$-bounded and supported on norms $\sim Q_1, Q_2, Q_3$ satisfying~\eqref{eq:H} with $N = U$ (for some $\eps = \eps(\zeta) > 0$), up to the squarefree correction~\eqref{eq:sqf};
+\item $\displaystyle\limsup_{X \to \infty} \frac{\pi L}{4\,\mathfrak{C}_{\Z[i]}(h)} \sum_{\fd} \frac{\rho_X(\fd)}{\varphi(\fd)} \le K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We run the construction of~\cite[\S\S 2--3]{Wei2026} on $(\mathcal{P}, g, \prec)$, with $x$ replaced by $X$, and check that each step uses only (S1)--(S3).
+
+\emph{The tree.} For a squarefree ideal $\fd = \fl_1 \cdots \fl_r$ with $\fl_r \prec \dots \prec \fl_1$ in $\mathcal{P}$, put $t_i := \log\Nm\fl_i / L$ and $S_j := \sum_{i \le j} t_i$. The retained prefix tree $\cT$ is defined by the rules of~\cite[\S 2]{Wei2026}: an odd-rank prefix $(\fl_1, \dots, \fl_j)$ is retained when $S_{j-1} + 3 t_j < \lambda$, with $\lambda$ the current cap ($T = 5/8$ at rank one, $J(t_1, t_2, t_3)$ at rank three, then $M$ or $M'$ by~\cite[(2.1)--(2.2)]{Wei2026}), and every even child of a retained odd prefix is retained. The rules refer to $\fd$ only through $(t_1, \dots, t_r)$ and the order of the factors.
+
+\emph{First-exit identity and \textup{(W1)}.} \cite[Lemma~2.1]{Wei2026} is stated for any finite set of primes and any multiplicative $0 \le g \le 1$, and its proof uses only that the prime divisors of a squarefree $d$ are totally ordered and that prefixes are initial segments in that order: every $\fd \notin \cT$ has a unique first omitted prefix $\mathfrak{e}$, of odd rank, and summing $\mu(\fd) g(\fd)$ over the continuations of $\mathfrak{e}$ by primes $\prec \fl_{\mathrm{last}}(\mathfrak{e})$ gives $-g(\mathfrak{e})\prod_{\fp \prec \fl_{\mathrm{last}}(\mathfrak{e})}(1 - g(\fp))$. By~(S1) this holds for $(\mathcal{P}, \prec)$ restricted to $\Nm\fp < X^{\rho'}$:
+\begin{equation}\label{eq:first-exit}
+\sum_{\fd \in \cT} \mu(\fd) g(\fd) = \prod_{\fp}(1 - g(\fp)) + \sum_{\mathfrak{e}\ \text{first omitted prefix}} g(\mathfrak{e}) \prod_{\fp \prec \fl_{\mathrm{last}}(\mathfrak{e})}(1 - g(\fp)).
+\end{equation}
+Taking $g(\fp) = \ind_{\fp \mid (\beta)}$ gives $\sum_{\fd \mid (\beta),\ \fd \in \cT} \mu(\fd) \ge \ind_{(\beta, P(X^{\rho'})) \sim 1}$ for every $\beta \ne 0$, for any root cutoff $\rho' < 1/5$.
+
+\emph{Finite realization.} As in~\cite[\S 3.1]{Wei2026}, fix $a_*, u_0, \rho', \delta_0$, split $\cT$ at $X^{\eta}$, and on finitely many coarse cells of the exponents of the prime factors of norm $\ge X^{\eta}$ (the rough part, of bounded rank) freeze the branch and a physical cap $\lambda_{\mathrm{phys}}$ below the ideal cap. The cells are boxes of intervals for $(t_1, \dots, t_r)$, and membership in a cell of an ordered tuple depends only on the multiset of intervals; in particular it does not depend on how $\prec$ orders primes of equal norm. Lowering caps and trimming walls preserves the prefix-tree property, so~\eqref{eq:first-exit} holds for the frozen tree. For each rough atom of sign $\pm$ attach the upper or lower beta-sieve weights $\lambda^{\pm}$ on $\{\fp \in \mathcal{P} : \Nm\fp < X^{\eta}\}$ of support $\le X^{\sqrt{\eta}}$, $|\lambda^{\pm}| \le 1$, built with respect to $\prec$; they satisfy $\lambda^- * 1 \le \ind_{(\cdot, P(X^{\eta})) \sim 1} \le \lambda^+ * 1$ pointwise, and by the fundamental lemma, whose only hypothesis on $g$ is~(S3), their density is $V(X^{\eta})(1 + O(e^{-c/\sqrt{\eta}}))$. Multiplying the rough indicator of each atom by the appropriate $\lambda^{\pm} * 1$ and summing, the resulting coefficient $\rho_X$ majorizes the rough-tree sum times $\ind_{(\cdot, P(X^{\eta})) \sim 1}$, which by~\eqref{eq:first-exit} majorizes $\ind_{(\cdot, P(X^{\rho'})) \sim 1} \ge \ind_{(\cdot, P(X^{1/5})) \sim 1}$. Unique factorization across $X^{\eta}$~(S1) gives $|\rho_X(\fd)| \le 1$ and the support bound $\Nm\fd \le X^{5/8 + \sqrt{\eta}}$. This proves~(W1). The pieces of rank $\le 2$ and the small-$t_1$ branch have support $\le X^{1/2 - \eps_1}$, as in~\cite[\S 3.1]{Wei2026}.
+
+\emph{Packing and \textup{(W2)}.} \cite[Lemma~3.1]{Wei2026} is a statement about real numbers: given the exponents of the slots of an atom, a covering exponent $\ell \in (\frac12, \frac58]$, a reserve $\delta > 4\zeta$ and $U = X^{\upsilon}$ with $2\zeta \le \upsilon \le \frac13 + \frac{\zeta}{2}$, under hypothesis~(a) or~(b) there is a partition of the slots into three groups whose upper endpoints satisfy~\cite[(3.1)]{Wei2026}, which is~\eqref{eq:H} with $N = U$. The verification in~\cite[\S 3.1]{Wei2026} that every retained high-support cell satisfies~(a) or~(b) with a common reserve $\delta_1$ concerns the cap rules only. Hence it applies to the norm exponents of the prime ideal factors. For a rough atom with interval multiplicities $m_I$, the indicator of squarefree products $\fl_1 \cdots \fl_r$ with $\log_X\Nm\fl_i$ in the prescribed intervals equals $\ind_{\mathrm{sf}}\,\mathcal{N}/\prod_I m_I!$, where $\mathcal{N}$ is the unrestricted convolution of the indicators of prime ideals in those intervals (an unordered set of $m$ distinct prime ideals in one interval arises from $m!$ ordered tuples, whatever their norms); dividing each packed group by its own $\prod_I m_{I,j}!$ makes the three group coefficients $1$-bounded, and attaching $\lambda^{\pm}$ to group three preserves this and costs a factor $X^{\sqrt{\eta}}$ in $Q_3$, absorbed in the margins of~\eqref{eq:H} for small $\eta$~\cite[Remark~3.2]{Wei2026}. Splitting the three groups dyadically gives $O((\log X)^{O(1)})$ terms. Dropping $\ind_{\mathrm{sf}}$ changes the progression sums and their expected values over $\{\beta : \Nm\beta \le 2X\}$ by at most
+\begin{equation}\label{eq:sqf}
+X^{o(1)} \sum_{\substack{\Nm\fd \le X^{5/8 + \sqrt{\eta}} \\ \exists\,\Nm\fl \ge X^{\eta} :\ \fl^2 \mid \fd}} \left(\frac{X}{\Nm\fd} + 1 + \frac{X}{\varphi(\fd)}\right) \ll X^{1 - \eta + o(1)},
+\end{equation}
+as in~\cite[(3.3)]{Wei2026}, using that a residue class modulo $\fd$ contains $\ll X/\Nm\fd + 1$ elements of norm $\le 2X$ when $\Nm\fd \le X$. This proves~(W2).
+
+\emph{Density and \textup{(W3)}.} In~\cite[\S 5]{Wei2026} the quantity $\frac{L}{C_2}\sum_d \rho_x(d)/\varphi(d)$ is evaluated as follows: by the first-exit identity, the density of a tree is $V$ times a sum over first exits; the reference Rosser tree of cap $T$ and root $\rho$ has density $2\normF(T/\rho)/\rho$ in units of $V$-normalization; each third-rank subtree is a negative copy of a lower linear sieve of level $J - S_3$ and threshold $t_3$, and each fourth-rank subtree with $t_4 \ge 3/100$ a positive copy of an upper linear sieve, giving the integrals $I_1, I_3, G_1, \Delta G_1$ against the measure $\prod dt_i/t_i$; the tails (small $t_1$, small $z$) are bounded by the one-sided Rosser bound; and the discretization and attachment errors are bounded by $u_0$ in total. The inputs on $g$ are: the linear sieve asymptotics with the functions $\normF, \normf$, valid for any density of dimension one satisfying~(S3); the passage from sums over primes to the harmonic measure, which is the second part of~(S2); and the normalization $V(X^t) \sim c\,e^{-\gamma}/(tL)$ with $c = C_2$ over $\Z$, which is the first part of~(S2) with $c = \frac{4}{\pi}\mathfrak{C}_{\Z[i]}(h)$. The resulting bounds $U_0 + 2u_0 - G_1$ and $U_0 + 2u_0 - G_1 - \Delta G_1$ are integrals of $\normF, \normf$ over regions of exponents and do not depend on $(\mathcal{P}, g)$; they are bounded by $K_4$ and $K_{W4}$ in~\cite[\S 7]{Wei2026}. This proves~(W3).
+\end{proof}
+
+\section{Switched sums over $\Z[i]$}\label{sec:switch}
+
+For $\mathbf{n} \in \Z_{\ge 0}^{17}$ of rank $k = \sum n_b \ge 3$ let $D_{\mathbf{n}}(1)$ be the simplex mass~\cite[(4.3)]{ArzQ}, and let $\Pi_{\mathbf{n}}(X)$ count the primes $\varpi$, $X/L^5 < \Nm\varpi \le X$, such that $(\varpi + h)$ is squarefree, coprime to $P(X^{3/40})$, with band counts $\mathbf{n}$.
+
+\begin{proposition}\label{prop:rank3}
+For $3 \le k \le 13$ and $K \in \{K_4, K_{W4}\}$,
+\[
+\limsup_{X \to \infty}\frac{\Pi_{\mathbf{n}}(X)}{\PiZi(X; h)} \le K\,D_{\mathbf{n}}(1), \qquad \limsup_{X \to \infty}\frac{\mathcal{E}_{\ge 3}(X)}{M_0\,\PiZi(X; h)} \le K\sum_{|\mathbf{n}| \ge 3}\frac{[W_{\Z}(\mathbf{n})]_+}{M_0}D_{\mathbf{n}}(1) \le K J^+.
+\]
+\end{proposition}
+
+\begin{proof}
+We follow~\cite[Proposition~4.2]{ArzQ}. Write $\beta = \varpi + h$ with $(\beta) = \fl_1\cdots\fl_k$, $\fl_k \prec \dots \prec \fl_1$, $\Nm\fl_k \ge X^{3/40}$; then $X^{3/40} \le \Nm\fl_k \le (X + O(\sqrt{X}))^{1/3}$. Let $u$ be the normalized generator of $\fl_k$ and $m := \beta/u \in \OO$, so that $\beta = u m$ uniquely. The primes with $\Nm\varpi \le \sigma X$ contribute $O(\sigma\,\PiZi)$. The regions $\Nm\beta \le X$ and $\Nm(\beta - h) \le X$ differ by $O(\sqrt{X})$ elements. Cover the band indicators by smooth majorants in $\log_X\Nm\fl_r$ with supports enlarged by $\xi$, split $\Nm\fl_r \sim R_r$ dyadically ($X_0 := \prod R_r \asymp_\sigma X$), and handle the ordering conditions and the cut $\Nm(u m - h) \le X$ by boundary strips of relative width $O(\xi)$, bounded by the linear sieve at cost $O(\xi\,\PiZi)$. By~(W1) applied to $\beta - h$,
+\[
+\Pi_{\mathbf{n}}(X) \le \sum_{\fd}\rho_X(\fd)\sum_{u, m}\alpha_u\beta_m\,\ind_{u m \equiv h\,(\fd)} + O((\sigma + \xi)\PiZi),
+\]
+with $\alpha_u$ the indicator of normalized prime elements $u$ in the dyadic range $U := R_k \in [X_0^{2\zeta}, X_0^{1/3 + \zeta/2}]$, which is supported on $P^-(u) \ge z_0$ and satisfies the Siegel--Walfisz condition, and $|\beta_m| \le 1$. By~(W2) with this $U$ and Theorem~\ref{thm:P1} at $a = h$, and, for the remainder of level $X^{1/2 - \eps_1}$, by the Bombieri--Vinogradov estimate for convolutions with a Siegel--Walfisz factor (which follows from Huxley's large sieve over $\Z[i]$~\cite{Hux68}, as in~\cite[\S 4]{Wei2026}), the congruence may be replaced by $\ind_{(u m, \fd) \sim 1}/\varphi(\fd)$ with total error $O_A(X L^{-A})$. As the prime factors of $u m$ have norm $\ge X^{3/40 - \xi}$, dropping the condition $(u m, \fd) \sim 1$ changes the main term by $O(X^{1 - 3/40 + \xi + o(1)})$. By~(W3) and the prime ideal theorem, the number of $\beta$ is $(4 + o(1))\frac{X}{L}$ times the mass of the smoothed simplex (four generators per ideal), and
+\[
+\frac{4X}{L}\cdot\frac{4\,\mathfrak{C}_{\Z[i]}(h)}{\pi L}(K + o(1)) = (K + o(1))\,\PiZi(X; h).
+\]
+Letting $\xi, \sigma \to 0$ gives the first bound; the second follows by summing over $\mathbf{n}$ and~\cite[Lemma~4.3]{ArzQ} with $M_{\mathrm{eul}} = 40000$.
+\end{proof}
+
+\begin{proposition}\label{prop:Bb}
+For $\frac12 < b < 1$ and $K \in \{K_4, K_{W4}\}$,
+\[
+\limsup_{X \to \infty}\frac{B_b(X; h)}{\PiZi(X; h)} \le K\log(1/b).
+\]
+\end{proposition}
+
+\begin{proof}
+We follow~\cite[\S\S 4 and 6]{Wei2026}. Write $\beta = \varpi + h = \rho_1\rho_2$ with $(\rho_1) = \mathfrak{r}$, $(\rho_2) = \fq$; here $X^{b/(1+b) - o(1)} \le \Nm\mathfrak{r} \le \Nm\fq$. After the same smoothing and dyadic decomposition as in Proposition~\ref{prop:rank3} and~(W1), it suffices to show, for dyadic $R_1 R_2 \asymp X$,
+\begin{equation}\label{eq:dist}
+\sum_{\fd}\rho_X(\fd)\sum_{\rho_1, \rho_2} w(\rho_1, \rho_2)\Lambda_{\Z[i]}(\rho_1)\Lambda_{\Z[i]}(\rho_2)\left(\ind_{\rho_1\rho_2 \equiv h\,(\fd)} - \frac{\ind_{(\rho_1\rho_2, \fd) \sim 1}}{\varphi(\fd)}\right) \ll_A \frac{X}{L^A}.
+\end{equation}
+Apply Heath-Brown's identity of order three over $\Z[i]$~\cite[Lemma~2.1]{ArzG1} to both $\Lambda_{\Z[i]}(\rho_1)$ and $\Lambda_{\Z[i]}(\rho_2)$; since the $\rho_j$ are $z_0$-rough, all variables of the resulting factorizations are $z_0$-rough, as in the proof of~\cite[Theorem~1.1]{ArzG1}. Split each of the at most six variables per prime into dyadic ranges. \emph{Case~1:} some variable has norm $U \in [X^{2\zeta}, X^{1/3 + \zeta/2}]$. Taking it as $\alpha$ (rough smooth variables and rough M\"obius variables satisfy the Siegel--Walfisz condition~\cite[\S 2.3]{ArzG1}) and the product of the others as $\beta$, the bound follows from~(W2) with this $U$, Theorem~\ref{thm:P1}, and the large sieve for the remainder of level $X^{1/2 - \eps_1}$ as in Proposition~\ref{prop:rank3}. \emph{Case~2:} every variable has norm $< X^{2\zeta}$ or $> X^{1/3 + \zeta/2}$. The short variables have total norm $M \le X^{24\zeta}$, so each prime, of norm $\ge X^{b/(1+b) - o(1)} > X^{1/3 + 12\zeta}$, contains a long variable, and exactly one since $\Nm\rho_j \le X^{1/(1+b) + o(1)} < X^{2/3}$; a long variable is not a truncated M\"obius variable (those have norm $\le (2 R_j)^{1/3}$), hence is smooth. Since $\Nm\fd \le X^{5/8 + \sqrt{\eta}} \le (X/M)^{2/3 - 3\eps}$ for small $\zeta, \eta$, the estimate follows from~\cite[Proposition~2.2]{ArzG1}, applied with the two long variables as $n_1, n_2$ and the product of the short ones as $m$. This proves~\eqref{eq:dist}. The main term is evaluated by~(W3) and the prime ideal theorem: the number of $\beta = \rho_1\rho_2$ with $\Nm\beta \le X$ and $(\Nm\fq)^b < \Nm\mathfrak{r} \le \Nm\fq$ is $(4 + o(1))\frac{X}{L}\int_{b/(1+b)}^{1/2}\frac{dt}{t(1 - t)} = (4 + o(1))\frac{X}{L}\log(1/b)$.
+\end{proof}
+
+\section{Certificate and proofs of Theorems~\ref{thm:chen} and~\ref{thm:alpha}}\label{sec:cert}
+
+The quantities $S_1^-$, $U_b^+$, $P_{b,b'}^-$, $T_\tau^+$, $J^+$ are those certified in~\cite[\S 5]{ArzQ} by \texttt{run\_certificate.py} and \texttt{verify\_chen\_twins\_h2.cpp} (zero floating point, $Q_{52} = 2^{52}$, $Q_{80} = 2^{80}$, grid $M_G = 10000$, $M_{\mathrm{eul}} = 40000$); they depend only on the band walls, the coefficients and the level functions, which are unchanged. The certificate was recompiled and re-run on December~31, 2026 ($103{,}165$ rank $\ge 3$ nodes, $13{,}198$ positive patterns); its output coincides with the archived \texttt{cert\_output.json} in every field except the running time. The two verifiers of~\cite[\S 7]{Wei2026}, which certify the numerators of $K_4$ and $K_{W4}$, were also re-run on that date from the archived release (the documented command, with Python~3.12.3 and \texttt{g++}~13.3.0, and the baseline verifier again with Python~3.12.10); their outputs coincide line by line with the archived logs.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The 16 active bands $I_b = [e_b/200, e_{b+1}/200)$, integer coefficients $\Phi_b$ ($M_0 = 840$), sub-cutoffs $u_{k,b}$, and certified $Q_{52} = 2^{52}$ upper-bound numerators for $U_b^+$.}
+\label{tab:bands}
+\begin{tabular}{@{}clrrlr@{}}
+\toprule
+Band $b$ & Interval $[E_b, E_{b+1})$ & $\Phi_b$ & $200\,u_{k,b}$ & Decimal $U_b^+$ & Exact numerator $Q_{52}\,U_b^+$ \\
+\midrule
+$0$ & $[0.075,\, 0.085)$ & $725$ & $13$ & $0.93699372$ & \texttt{4219844570431478} \\
+$1$ & $[0.085,\, 0.095)$ & $703$ & $13$ & $0.83265806$ & \texttt{3749958533714781} \\
+$2$ & $[0.095,\, 0.105)$ & $686$ & $13$ & $0.74924919$ & \texttt{3374318364027067} \\
+$3$ & $[0.105,\, 0.120)$ & $655$ & $13$ & $0.99965695$ & \texttt{4502054662574476} \\
+$4$ & $[0.120,\, 0.135)$ & $602$ & $13$ & $0.88178131$ & \texttt{3971189993573327} \\
+$5$ & $[0.135,\, 0.150)$ & $557$ & $13$ & $0.78879675$ & \texttt{3552424734934517} \\
+$6$ & $[0.150,\, 0.165)$ & $527$ & $13$ & $0.71357095$ & \texttt{3213637871696541} \\
+$7$ & $[0.165,\, 0.180)$ & $495$ & $13$ & $0.65146384$ & \texttt{2933932319660980} \\
+$8$ & $[0.180,\, 0.195)$ & $466$ & $11$ & $0.59938538$ & \texttt{2699391795317235} \\
+$9$ & $[0.195,\, 0.210)$ & $420$ & $11$ & $0.55517033$ & \texttt{2500264902053061} \\
+$10$ & $[0.210,\, 0.225)$ & $420$ & $15$ & $0.51699164$ & \texttt{2328323336414727} \\
+$11$ & $[0.225,\, 0.240)$ & $420$ & $13$ & $0.48376003$ & \texttt{2178661510397043} \\
+$12$ & $[0.240,\, 0.250)$ & $417$ & $13$ & $0.30608652$ & \texttt{1378491140620754} \\
+$13$ & $[0.250,\, 0.265)$ & $374$ & $11$ & $0.43778774$ & \texttt{1971620697196038} \\
+$14$ & $[0.265,\, 0.275)$ & $313$ & $9$ & $0.28009206$ & \texttt{1261422508024269} \\
+$15$ & $[0.275,\, 0.285)$ & $283$ & $9$ & $0.27331631$ & \texttt{1230907231071491} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Certified exact rational ledger at $Q_{52} = 2^{52} = 4{,}503{,}599{,}627{,}370{,}496$ and $M_0 = 840$.}
+\label{tab:ledger}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Quantity & Direction & Decimal value & Exact integer numerator \\
+\midrule
+Root initial term $\mathrm{term}_0^-$ ($u_0 = 9/200$) & $\ge$ & $12.47687735$ & \texttt{56190860324865288} ($\div Q_{52}$) \\
+Root 1-mark subtraction $I_1^+$ & $\le$ & $6.37350862$ & \texttt{28703731420716892} ($\div Q_{52}$) \\
+Root 2-mark addition $I_2^-$ & $\ge$ & $1.62787582$ & \texttt{7331300716970046} ($\div Q_{52}$) \\
+Root 3-mark subtraction $I_3^+$ & $\le$ & $0.24536201$ & \texttt{1105011781737067} ($\div Q_{52}$) \\
+\textbf{Certified root lower bound $S_1^-$} & $\ge$ & $\mathbf{7.48588254}$ & \texttt{33713417839381375} ($\div Q_{52}$) \\
+Single-mark cost $\sum_{b=0}^{15} (\Phi_b/M_0)\,U_b^+$ & $\le$ & $6.53731761$ & \texttt{24730827383515154675} ($\div M_0 Q_{52}$) \\
+Pair-mark gain $\sum_{\mathcal{P}_2} (\Psi_{b,b'}/M_0)\,P_{b,b'}^-$ & $\ge$ & $2.03953311$ & \texttt{7715602048116893232} ($\div M_0 Q_{52}$) \\
+Triple-mark cost $\sum_{\cT_3} (\mathrm{X}_\tau/M_0)\,T_\tau^+$ & $\le$ & $0.32268786$ & \texttt{1220735834873811339} ($\div M_0 Q_{52}$) \\
+\textbf{Signed row sum $R^-$} & $\ge$ & $\mathbf{2.66541017}$ & --- \\
+\textbf{Eulerian excess mass $J^+$ ($M_{\mathrm{eul}} = 40000$)} & $\le$ & $\mathbf{0.42463148}$ & \texttt{1912370158239592} ($\div Q_{52}$) \\
+\midrule
+\textbf{Constant $d_{\mathrm{cert}}(K_4) = R^- - K_4 J^+$} & $\ge$ & $\mathbf{1.28498764}$ & $> 128498 / 100000$ \\
+\textbf{Constant $d_{\mathrm{cert}}(K_{W4}) = R^- - K_{W4} J^+$} & $\ge$ & $\mathbf{1.28506623}$ & $> 128506 / 100000$ \\
+Margin at $b = 0.67350$ under $K_4$ & $\ge$ & $+2.434076 \times 10^{-5}$ & $> 24 / 1000000$ \\
+Margin at $b = 0.67350$ under $K_{W4}$ & $\ge$ & $+1.760880 \times 10^{-4}$ & $> 176 / 1000000$ \\
+Margin at $b = 0.67347$ under $K_{W4}$ & $\ge$ & $+3.128799 \times 10^{-5}$ & $> 31 / 1000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chen}]
+Divide~\eqref{eq:row} by $M_0\,\PiZi(X; h)$ and use~\eqref{eq:R} and Proposition~\ref{prop:rank3}: $\liminf \pi_{1,2,\Z[i]}/\PiZi \ge R^- - K J^+ = d_{\mathrm{cert}}(K)$. The inequalities $d_{\mathrm{cert}}(K_4) > 1.28498$ and $d_{\mathrm{cert}}(K_{W4}) > 1.28506$ are the rational inequalities of Table~\ref{tab:ledger}, kernel-checked in Lean~4 in~\cite{ArzQ} (\texttt{certified\_chen\_constants}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alpha}]
+By~\eqref{eq:sub}, Theorem~\ref{thm:chen} and Proposition~\ref{prop:Bb}, $\liminf A_b/\PiZi \ge d_{\mathrm{cert}}(K) - K\log(1/b)$. With the rational majorant $\mathrm{logHi}_5$ of~\cite[(5.1)]{ArzQ},
+\[
+d_{\mathrm{cert}}(K_4) - K_4\,\mathrm{logHi}_5\!\left(\tfrac{10000}{6735}\right) > \tfrac{24}{10^6}, \qquad d_{\mathrm{cert}}(K_{W4}) - K_{W4}\,\mathrm{logHi}_5\!\left(\tfrac{100000}{67347}\right) > \tfrac{31}{10^6},
+\]
+and $d_{\mathrm{cert}}(K_{W4}) - K_{W4}\,\mathrm{logHi}_5(10000/6735) > 176/10^6$ (\cite{ArzQ}, \texttt{certified\_prop\_1\_minus\_16735\_K4}, \texttt{certified\_prop\_1\_minus\_167347\_KW4}).
+\end{proof}
+
+\appendix
+\section{Coefficient tables}\label{app:tables}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{All 100 nonzero pair coefficients $\Psi_{b,b'}$ ($M_0 = 840$) and sub-cutoff numerators $200\,u_k$ (written $b': \Psi_{b,b'\,[200 u_k]}$).}
+\label{tab:psi}
+\begin{tabular}{@{}cp{13.8cm}@{}}
+\toprule
+$b$ & Entries $b': \Psi_{b,b'\,[200 u_k]}$ for $0 \le b' \le b$ \\
+\midrule
+$0$ & $0: 611_{[5]}$ \\
+$1$ & $0: 588_{[5]},\ 1: 566_{[5]}$ \\
+$2$ & $0: 571_{[5]},\ 1: 549_{[5]},\ 2: 532_{[5]}$ \\
+$3$ & $0: 540_{[5]},\ 1: 518_{[5]},\ 2: 501_{[5]},\ 3: 470_{[5]}$ \\
+$4$ & $0: 488_{[5]},\ 1: 466_{[5]},\ 2: 448_{[5]},\ 3: 417_{[5]},\ 4: 365_{[5]}$ \\
+$5$ & $0: 442_{[5]},\ 1: 420_{[5]},\ 2: 403_{[5]},\ 3: 372_{[5]},\ 4: 319_{[5]},\ 5: 274_{[5]}$ \\
+$6$ & $0: 413_{[5]},\ 1: 391_{[5]},\ 2: 373_{[5]},\ 3: 342_{[5]},\ 4: 290_{[5]},\ 5: 244_{[5]},\ 6: 215_{[5]}$ \\
+$7$ & $0: 380_{[5]},\ 1: 358_{[5]},\ 2: 341_{[5]},\ 3: 310_{[5]},\ 4: 258_{[5]},\ 5: 212_{[5]},\ 6: 182_{[5]},\ 7: 150_{[5]}$ \\
+$8$ & $0: 351_{[5]},\ 1: 329_{[5]},\ 2: 311_{[5]},\ 3: 281_{[5]},\ 4: 228_{[5]},\ 5: 182_{[5]},\ 6: 153_{[5]},\ 7: 121_{[5]},\ 8: 91_{[5]}$ \\
+$9$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[5]},\ 8: 46_{[5]}$ \\
+$10$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[5]},\ 8: 46_{[15]}$ \\
+$11$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[15]},\ 8: 46_{[15]}$ \\
+$12$ & $0: 302_{[5]},\ 1: 280_{[5]},\ 2: 263_{[5]},\ 3: 232_{[5]},\ 4: 179_{[5]},\ 5: 134_{[5]},\ 6: 104_{[5]},\ 7: 72_{[15]},\ 8: 43_{[15]}$ \\
+$13$ & $0: 260_{[5]},\ 1: 238_{[5]},\ 2: 220_{[5]},\ 3: 170_{[5]},\ 4: 137_{[5]},\ 5: 91_{[5]},\ 6: 62_{[15]},\ 7: 29_{[15]}$ \\
+$14$ & $0: 185_{[5]},\ 1: 156_{[5]},\ 2: 156_{[5]},\ 3: 128_{[5]},\ 4: 75_{[5]},\ 5: 29_{[15]}$ \\
+$15$ & $0: 154_{[5]},\ 1: 142_{[5]},\ 2: 129_{[5]},\ 3: 98_{[5]},\ 4: 46_{[15]}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize
+\begin{longtable}{@{}llllll@{}}
+\caption{All 185 nonzero triple coefficients $\mathrm{X}_{i_1,i_2,i_3}$ ($M_0 = 840$) and sub-cutoff numerators $200\,u_k$, written $(i_1,i_2,i_3): \mathrm{X}_{200 u_k}$.}\label{tab:chi}\\
+\toprule
+\multicolumn{6}{c}{Triple entries $(i_1, i_2, i_3): \mathrm{X}_{i_1,i_2,i_3\,[200 u_k]}$} \\
+\midrule
+\endfirsthead
+\toprule
+\multicolumn{6}{c}{Table~\ref{tab:chi} (continued)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$(0,0,0): 463_{9}$ & $(1,0,0): 463_{15}$ & $(1,1,0): 451_{11}$ & $(1,1,1): 429_{9}$ & $(2,0,0): 457_{11}$ & $(2,1,0): 434_{9}$ \\
+$(2,1,1): 412_{9}$ & $(2,2,0): 417_{9}$ & $(2,2,1): 395_{9}$ & $(2,2,2): 378_{11}$ & $(3,0,0): 426_{9}$ & $(3,1,0): 403_{9}$ \\
+$(3,1,1): 381_{9}$ & $(3,2,0): 386_{9}$ & $(3,2,1): 364_{9}$ & $(3,2,2): 347_{11}$ & $(3,3,0): 355_{9}$ & $(3,3,1): 333_{11}$ \\
+$(3,3,2): 316_{15}$ & $(3,3,3): 285_{15}$ & $(4,0,0): 375_{9}$ & $(4,1,0): 352_{9}$ & $(4,1,1): 330_{11}$ & $(4,2,0): 334_{9}$ \\
+$(4,2,1): 312_{11}$ & $(4,2,2): 294_{15}$ & $(4,3,0): 303_{11}$ & $(4,3,1): 281_{15}$ & $(4,3,2): 263_{15}$ & $(4,3,3): 232_{9}$ \\
+$(4,4,0): 252_{11}$ & $(4,4,1): 230_{15}$ & $(4,4,2): 211_{9}$ & $(4,4,3): 183_{9}$ & $(4,4,4): 177_{15}$ & $(5,0,0): 328_{9}$ \\
+$(5,1,0): 305_{9}$ & $(5,1,1): 283_{11}$ & $(5,2,0): 288_{11}$ & $(5,2,1): 266_{15}$ & $(5,2,2): 249_{15}$ & $(5,3,0): 257_{11}$ \\
+$(5,3,1): 235_{15}$ & $(5,3,2): 218_{9}$ & $(5,3,3): 187_{9}$ & $(5,4,0): 219_{9}$ & $(5,4,1): 220_{9}$ & $(5,4,2): 205_{9}$ \\
+$(5,4,3): 176_{15}$ & $(5,4,4): 152_{15}$ & $(5,5,0): 197_{11}$ & $(5,5,1): 182_{11}$ & $(5,5,2): 159_{11}$ & $(5,5,3): 151_{15}$ \\
+$(5,5,4): 66_{15}$ & $(6,0,0): 300_{11}$ & $(6,1,0): 277_{11}$ & $(6,1,1): 255_{15}$ & $(6,2,0): 259_{15}$ & $(6,2,1): 237_{15}$ \\
+$(6,2,2): 219_{9}$ & $(6,3,0): 228_{9}$ & $(6,3,1): 223_{9}$ & $(6,3,2): 223_{9}$ & $(6,3,3): 185_{15}$ & $(6,4,0): 214_{9}$ \\
+$(6,4,1): 201_{15}$ & $(6,4,2): 186_{15}$ & $(6,4,3): 182_{15}$ & $(6,4,4): 99_{15}$ & $(6,5,0): 168_{11}$ & $(6,5,1): 154_{15}$ \\
+$(6,5,2): 147_{15}$ & $(6,5,3): 118_{15}$ & $(6,5,4): 7_{15}$ & $(6,6,0): 139_{15}$ & $(6,6,1): 125_{15}$ & $(6,6,2): 115_{15}$ \\
+$(6,6,3): 30_{15}$ & $(7,0,0): 266_{11}$ & $(7,1,0): 243_{15}$ & $(7,1,1): 221_{9}$ & $(7,2,0): 226_{9}$ & $(7,2,1): 204_{15}$ \\
+$(7,2,2): 187_{15}$ & $(7,3,0): 212_{9}$ & $(7,3,1): 192_{15}$ & $(7,3,2): 193_{11}$ & $(7,3,3): 155_{15}$ & $(7,4,0): 182_{11}$ \\
+$(7,4,1): 166_{11}$ & $(7,4,2): 160_{15}$ & $(7,4,3): 144_{15}$ & $(7,4,4): 41_{15}$ & $(7,5,0): 135_{9}$ & $(7,5,1): 130_{15}$ \\
+$(7,5,2): 116_{15}$ & $(7,5,3): 60_{15}$ & $(7,6,0): 106_{15}$ & $(7,6,1): 91_{15}$ & $(7,6,2): 56_{15}$ & $(7,7,0): 73_{15}$ \\
+$(7,7,1): 13_{15}$ & $(8,0,0): 237_{9}$ & $(8,1,0): 214_{9}$ & $(8,1,1): 192_{15}$ & $(8,2,0): 196_{15}$ & $(8,2,1): 174_{11}$ \\
+$(8,2,2): 171_{9}$ & $(8,3,0): 166_{11}$ & $(8,3,1): 166_{9}$ & $(8,3,2): 143_{15}$ & $(8,3,3): 126_{15}$ & $(8,4,0): 137_{9}$ \\
+$(8,4,1): 114_{15}$ & $(8,4,2): 118_{15}$ & $(8,4,3): 91_{15}$ & $(8,5,0): 105_{15}$ & $(8,5,1): 91_{15}$ & $(8,5,2): 77_{15}$ \\
+$(8,6,0): 77_{15}$ & $(8,6,1): 33_{15}$ & $(8,7,0): 6_{15}$ & $(9,0,0): 191_{11}$ & $(9,1,0): 168_{15}$ & $(9,1,1): 146_{11}$ \\
+$(9,2,0): 151_{11}$ & $(9,2,1): 135_{9}$ & $(9,2,2): 126_{15}$ & $(9,3,0): 120_{9}$ & $(9,3,1): 119_{15}$ & $(9,3,2): 111_{15}$ \\
+$(9,3,3): 95_{15}$ & $(9,4,0): 91_{15}$ & $(9,4,1): 76_{15}$ & $(9,4,2): 53_{15}$ & $(9,5,0): 59_{15}$ & $(9,5,1): 20_{15}$ \\
+$(10,0,0): 191_{15}$ & $(10,1,0): 168_{15}$ & $(10,1,1): 146_{9}$ & $(10,2,0): 151_{9}$ & $(10,2,1): 133_{15}$ & $(10,2,2): 126_{15}$ \\
+$(10,3,0): 120_{15}$ & $(10,3,1): 118_{15}$ & $(10,3,2): 111_{15}$ & $(10,3,3): 95_{15}$ & $(10,4,0): 91_{15}$ & $(10,4,1): 76_{15}$ \\
+$(10,4,2): 44_{15}$ & $(10,5,0): 41_{15}$ & $(11,0,0): 191_{15}$ & $(11,1,0): 168_{15}$ & $(11,1,1): 146_{15}$ & $(11,2,0): 151_{15}$ \\
+$(11,2,1): 133_{15}$ & $(11,2,2): 126_{15}$ & $(11,3,0): 120_{15}$ & $(11,3,1): 118_{15}$ & $(11,3,2): 111_{15}$ & $(11,3,3): 50_{15}$ \\
+$(11,4,0): 91_{15}$ & $(11,4,1): 69_{15}$ & $(11,4,2): 15_{15}$ & $(11,5,0): 22_{15}$ & $(12,0,0): 188_{15}$ & $(12,1,0): 165_{15}$ \\
+$(12,1,1): 143_{15}$ & $(12,2,0): 148_{15}$ & $(12,2,1): 127_{15}$ & $(12,2,2): 124_{15}$ & $(12,3,0): 117_{15}$ & $(12,3,1): 115_{15}$ \\
+$(12,3,2): 105_{15}$ & $(12,4,0): 88_{15}$ & $(12,4,1): 43_{15}$ & $(13,0,0): 147_{15}$ & $(13,1,0): 124_{15}$ & $(13,1,1): 102_{15}$ \\
+$(13,2,0): 106_{15}$ & $(13,2,1): 84_{15}$ & $(13,3,0): 56_{15}$ & $(14,0,0): 58_{15}$ & $(14,1,0): 28_{15}$ & \\
+\end{longtable}
+}
+
+\subsection*{Scope and AI assistance disclosure}
+The results concern almost-prime values of shifted Gaussian primes and are subject to the parity barrier; no claim is made toward the Gaussian twin prime conjecture. Large language model tooling (Claude Code) assisted in the transfer audit, in drafting, and in re-running the integer certificate. The manuscript has not undergone independent refereeing.
+
+\begin{thebibliography}{99}
+
+\bibitem{ArzQ}
+L.~Arzeno,
+\emph{A sixteen-band sieve weight aligned with the fixed-residue distribution kink: $\pi_{1,2}(x) \ge 1.28506\,C_2 x/(\log x)^2$ and Proposition $(1 - 1.67347)$ for twin primes},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25500031}.
+
+\bibitem{ArzG1}
+L.~Arzeno,
+\emph{Level of distribution $66/107$ for Gaussian primes, twin prime upper bounds below $3.23$, and quantitative Chen's theorem in $\Z[i]$},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25557268}.
+
+\bibitem{ArzG2}
+L.~Arzeno,
+\emph{On the exponents of distribution of Gaussian primes and smooth Gaussian integers},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25559789}.
+
+\bibitem{ArzDet}
+L.~Arzeno,
+\emph{A Chen-type theorem for the determinant equation $ab - cd = h$ with four rough factors over $\Z$ and $\Z[i]$},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25698311}.
+
+\bibitem{BB11}
+V.~Blomer and F.~Brumley,
+\emph{On the Ramanujan conjecture over number fields},
+Ann.\ of Math.\ (2) \textbf{174} (2011), no.~1, 581--605.
+
+\bibitem{FI10}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+Amer.\ Math.\ Soc.\ Colloq.\ Publ.~\textbf{57}, Providence, RI, 2010.
+
+\bibitem{Hin88}
+J.~G.~Hinz,
+\emph{A generalization of Bombieri's prime number theorem to algebraic number fields},
+Acta Arith.~\textbf{51} (1988), no.~2, 173--193.
+
+\bibitem{Hux68}
+M.~N.~Huxley,
+\emph{The large sieve inequality for algebraic number fields},
+Mathematika~\textbf{15} (1968), 178--187.
+
+\bibitem{Hux71}
+M.~N.~Huxley,
+\emph{The large sieve inequality for algebraic number fields.~III. Zero-density results},
+J.\ London Math.\ Soc.\ (2) \textbf{3} (1971), 233--240.
+
+\bibitem{Iwaniec1980}
+H.~Iwaniec,
+\emph{Rosser's sieve},
+Acta Arith.~\textbf{36} (1980), no.~2, 171--202.
+
+\bibitem{LiLiu2026}
+J.~Li and J.~Liu,
+\emph{Theorem $(1 + 1.9)$ on the Goldbach conjecture},
+preprint, arXiv:2606.05224v2 (2026).
+
+\bibitem{Pas25}
+A.~Pascadi,
+\emph{On the exponents of distribution of primes and smooth numbers},
+preprint, arXiv:2505.00653v2 (2025).
+
+\bibitem{Wei2026}
+L.~Wei,
+\emph{A self-contained proof of Proposition $(1 - 1.67440)$ for the twin prime problem},
+Zenodo preprint, version~1.0.4 (2026), \url{https://doi.org/10.5281/zenodo.24591257}.
+
+\end{thebibliography}
+
+\end{document}

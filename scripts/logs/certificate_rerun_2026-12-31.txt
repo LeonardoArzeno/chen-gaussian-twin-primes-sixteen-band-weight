@@ -1,0 +1,34 @@
+==========================================================================
+  ZERO-FLOAT DIRECTED INTEGER CERTIFICATE FOR TWIN PRIMES (h = 2)
+==========================================================================
+[PASS] Pointwise P_2 bound W_Z(n) <= 840 and triple support < 1/2 verified on all 16 bands, 100 pairs, and 185 triples.
+[PASS] Independent 44-term Taylor cross-check at s = 4..15 (containment < 10^-12).
+[PASS] Generated 10000 outward rational harmonic log bounds at Q52 = 2^52.
+[PASS] verify_chen_twins_h2.cpp
+C++ zero-float integer certificate completed in 150.91s (visited=103165, pos=13198)
+
+--- EXACT RATIONAL LEDGER SUMMARY ---
+  S_1^- (lower)          = 7.48588254  (num@Q52 = 33713417839381375)
+  - sum phi_i U_i^+      = -6.53731761
+  + sum psi_ij P_ij^-    = 2.03953311
+  - sum chi_tau T_tau^+  = -0.32268786
+  R^- (signed row total) = 2.66541017
+  J^+ (Eulerian M=40000) = 0.42463148  (visited 103,165, pos 13,198)
+  d_cert (using K_4)     = 1.28498764  [> 1.284987]
+  d_cert (using K_W4)    = 1.28506623  [> 1.285066]
+
+--- EXACT RATIONAL POSITIVITY MARGINS d_cert - K * log^+(1/b) ---
+  b = 6744/10000   (Wei 1 - 1.67440)  : margin(K_W4) = +4.51709035e-03 [CERTIFIED > 0] | margin(K_4) = +4.36559032e-03
+  b = 6736/10000   (1 - 1.67360)      : margin(K_W4) = +6.58707923e-04 [CERTIFIED > 0] | margin(K_4) = +5.06988214e-04
+  b = 6735/10000   (1 - 1.67350, K4+) : margin(K_W4) = +1.76087952e-04 [CERTIFIED > 0] | margin(K_4) = +2.43407646e-05
+  b = 67347/100000 (1 - 1.67347, KW4) : margin(K_W4) = +3.12879868e-05 [CERTIFIED > 0] | margin(K_4) = -1.20467445e-04
+  b = 67346/100000 (1 - 1.67346)      : margin(K_W4) = -1.69801016e-05 [negative] | margin(K_4) = -1.68738281e-04
+
+==========================================================================
+  [CERTIFIED] pi_{1,2}(x) >= 1.28506 * C_2 x / (log x)^2
+  [CERTIFIED] Proposition (1 - 1.67347) verified!
+==========================================================================
+
+real	2m39.528s
+user	0m0.015s
+sys	0m0.015s
